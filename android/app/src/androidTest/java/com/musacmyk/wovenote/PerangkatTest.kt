@@ -7,7 +7,9 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -82,11 +84,11 @@ class PerangkatTest {
         layar.onNodeWithText("Catat").performClick(); tunggu("Bantu aku ingat")
         layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("jalan pagi ke sawah"); potret("3-catat")
         layar.onNodeWithText("Bantu aku ingat").performClick(); tunggu("1 dari 3"); potret("4-pertanyaan")
-        layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("makan pecel")
+        layar.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("makan pecel")
         layar.onNodeWithText("Lanjut").performClick(); tunggu("2 dari 3")
         layar.onNodeWithText("Lewati").performClick(); layar.onNodeWithText("Lewati").performClick()
         layar.onNodeWithText("Selesai").performClick(); tunggu("Belum dirapikan: 2")
-        assertTrue(runBlocking { app.repo.isiCadangan() }.isi.any { it.teks == "jalan pagi ke sawah\nmakan pecel" })
+        assertEquals("jalan pagi ke sawah\nmakan pecel", runBlocking { app.repo.isiCadangan() }.isi.single { it.id !in setOf("u1", "u2", "u3", "u4", "u5") }.teks)
         layar.onNodeWithText("Belum dirapikan", substring = true).performClick(); tunggu("Lewati dulu"); potret("5-rapikan")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
         layar.onNodeWithContentDescription("Pengaturan").performClick(); tunggu("Pengingat harian"); potret("6-pengaturan")

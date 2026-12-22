@@ -33,6 +33,11 @@ private val Light = lightColorScheme(
     errorContainer = Color(0xFFFBEDE8),
     onErrorContainer = Color(0xFF8A2F15),
     tertiary = Color(0xFFC6F432),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFBFBF8),
+    surfaceContainer = Color(0xFFF7F7F3),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFEEEFEA),
 )
 
 private val Dark = darkColorScheme(
@@ -55,6 +60,11 @@ private val Dark = darkColorScheme(
     errorContainer = Color(0xFF3A1F16),
     onErrorContainer = Color(0xFFF6C3B1),
     tertiary = Color(0xFFC6F432),
+    surfaceContainerLowest = Color(0xFF0B0F1A),
+    surfaceContainerLow = Color(0xFF131828),
+    surfaceContainer = Color(0xFF161B2B),
+    surfaceContainerHigh = Color(0xFF1A2032),
+    surfaceContainerHighest = Color(0xFF1F2638),
 )
 
 private val Type = Typography().let {
