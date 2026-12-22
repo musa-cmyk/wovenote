@@ -56,6 +56,46 @@ abstract class IsiDao {
     @Query("SELECT id FROM isi WHERE dihapus IS NOT NULL AND dihapus <= :batas")
     abstract fun lewatBatas(batas: Long): List<String>
 
+    @Query("SELECT * FROM isi ORDER BY id") abstract fun semuaIsi(): List<Isi>
+    @Query("SELECT * FROM media ORDER BY id") abstract fun semuaMedia(): List<Media>
+    @Query("SELECT * FROM butir ORDER BY id") abstract fun semuaButir(): List<Butir>
+    @Query("SELECT * FROM isi_label ORDER BY isiId, labelId") abstract fun semuaIsiLabel(): List<IsiLabel>
+    @Query("DELETE FROM label") abstract fun hapusSemuaLabel()
+
+    @Transaction
+    open fun semua() = IsiCadangan(semuaIsi(), semuaMedia(), semuaButir(), labelLangsung().sortedBy { it.id }, semuaIsiLabel())
+
+    /** Isi yang lebih baru menang. Versi HP yang kalah tetapi berbeda disimpan sebagai isi terpisah. */
+    @Transaction
+    open fun gabung(c: IsiCadangan, idBaru: () -> String): Int {
+        if (semuaIsi().isEmpty()) hapusSemuaLabel()
+        val lokal = labelLangsung()
+        val petaLabel = c.label.associate { l ->
+            val ada = lokal.firstOrNull { it.id == l.id } ?: lokal.firstOrNull { it.nama.equals(l.nama, ignoreCase = true) }
+            if (ada == null) simpanLabel(l)
+            l.id to (ada?.id ?: l.id)
+        }
+        val media = c.media.groupBy { it.isiId }
+        val butir = c.butir.groupBy { it.isiId }
+        val label = c.isiLabel.groupBy { it.isiId }
+        var jumlah = 0
+        for (isi in c.isi) {
+            val lama = ambil(isi.id)
+            if (lama != null && lama.isi.diubah >= isi.diubah) continue
+            val butirBaru = butir[isi.id].orEmpty()
+            if (lama != null && (lama.isi.teks != isi.teks || lama.isi.judul != isi.judul || lama.butir.map { it.teks }.toSet() != butirBaru.map { it.teks }.toSet())) {
+                val id = idBaru()
+                simpan(lama.isi.copy(id = id, judul = "${lama.isi.judul} (versi HP ini)".trim()))
+                tambahButir(lama.butir.map { it.copy(id = idBaru(), isiId = id) })
+            }
+            gantiButir(isi, butirBaru)
+            gantiLabel(isi, label[isi.id].orEmpty().mapNotNull { petaLabel[it.labelId] }.toSet())
+            media[isi.id].orEmpty().forEach(::simpanMedia)
+            jumlah++
+        }
+        return jumlah
+    }
+
     @Upsert abstract fun simpan(isi: Isi)
     @Upsert abstract fun simpanMedia(media: Media)
     @Upsert abstract fun simpanLabel(label: Label)

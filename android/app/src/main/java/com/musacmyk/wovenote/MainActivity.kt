@@ -45,6 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.musacmyk.wovenote.kunci.Tujuan
 import com.musacmyk.wovenote.ui.BerandaUi
+import com.musacmyk.wovenote.ui.CadanganUi
 import com.musacmyk.wovenote.ui.CariUi
 import com.musacmyk.wovenote.ui.CatatUi
 import com.musacmyk.wovenote.ui.DetailUi
@@ -105,6 +106,7 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         if (isChangingConfigurations) return
+        app.cadangan.jadwalkan()
         latarSejak = SystemClock.elapsedRealtime()
         app.aturanKunci.keLatar(SystemClock.elapsedRealtime())
     }
@@ -180,6 +182,7 @@ class MainActivity : FragmentActivity() {
                             Layar.Cari -> CariUi(app, nav)
                             Layar.Sampah -> SampahUi(app, nav)
                             Layar.Pengaturan -> PengaturanUi(app, nav, ::aturKunci)
+                            Layar.Cadangan -> CadanganUi(app, nav)
                             is Layar.Detail -> DetailUi(app, nav, layar.id)
                             is Layar.Catat -> CatatUi(app, layar, ::kembali)
                         }

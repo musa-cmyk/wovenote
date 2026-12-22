@@ -12,6 +12,7 @@ sealed interface Layar {
     data object Cari : Layar
     data object Sampah : Layar
     data object Pengaturan : Layar
+    data object Cadangan : Layar
     data class Detail(val id: String) : Layar
     /** [dariWidget] boleh tampil saat terkunci karena isinya baru dibuat di layar itu juga. */
     class Catat(val vm: CatatViewModel, val mulai: Mulai, val dariWidget: Boolean) : Layar {

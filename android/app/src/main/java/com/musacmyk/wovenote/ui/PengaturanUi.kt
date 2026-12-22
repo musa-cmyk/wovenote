@@ -79,10 +79,11 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
             }
             TombolTeks("Tambah label", Icons.Filled.Add) { disunting = Label(UUID.randomUUID().toString(), "") }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            TombolTeks("Cadangan dan pemulihan", ikon(R.drawable.ikon_awan)) { nav.buka(Layar.Cadangan) }
             TombolTeks("Buka Sampah", Icons.Filled.Delete) { nav.buka(Layar.Sampah) }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text("Tentang", style = MaterialTheme.typography.titleMedium)
-            TeksRedup("Wovenote $versi\n$ATRIBUSI\nVersi uji: belum ada cadangan ke Google Drive.", Modifier.padding(vertical = 4.dp))
+            TeksRedup("Wovenote $versi\n$ATRIBUSI\nVersi uji.", Modifier.padding(vertical = 4.dp))
             TombolTeks("Kode sumber di GitHub", ikon(R.drawable.ikon_kode)) { buka(REPO_URL) }
             TombolTeks("Lisensi GPL-3.0", ikon(R.drawable.ikon_catatan)) { buka("$REPO_URL/blob/main/LICENSE") }
             TombolTeks("Ketentuan tambahan (NOTICE)", Icons.Filled.Info) { buka("$REPO_URL/blob/main/NOTICE") }

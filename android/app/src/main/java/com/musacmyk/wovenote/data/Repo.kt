@@ -48,12 +48,16 @@ class Repo(private val db: Db, private val folderMedia: File, private val jam: (
         dao.gantiButir(isi.copy(diubah = jam()), butir.mapIndexed { i, b -> b.copy(isiId = isiId, urutan = i) })
     }
 
-    suspend fun tambahMedia(m: Media) = withContext(io) { dao.simpanMedia(m) }
+    suspend fun tambahMedia(m: Media) = withContext(io) {
+        dao.simpanMedia(m)
+        dao.ubah(m.isiId) { it.copy(diubah = jam()) }
+    }
 
     /** Baris dihapus lebih dulu: berkas tanpa baris hanya boros tempat, baris tanpa berkas terlihat rusak. */
     suspend fun hapusMedia(id: String) = withContext(io) {
         val m = dao.media(id) ?: return@withContext
         dao.hapusMedia(id)
+        dao.ubah(m.isiId) { it.copy(diubah = jam()) }
         File(folderMedia, m.berkas).delete()
         Unit
     }
@@ -75,9 +79,17 @@ class Repo(private val db: Db, private val folderMedia: File, private val jam: (
         dao.gantiLabel(isi.copy(diubah = jam()), labelId)
     }
 
-    suspend fun keSampah(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = jam()) } }
+    suspend fun keSampah(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = jam(), diubah = jam()) } }
 
-    suspend fun pulihkan(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = null) } }
+    suspend fun pulihkan(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = null, diubah = jam()) } }
+
+    suspend fun isiCadangan(): IsiCadangan = withContext(io) { dao.semua() }
+
+    /** Mengembalikan jumlah isi yang ditambahkan atau diperbarui. */
+    suspend fun gabungkan(c: IsiCadangan): Int = withContext(io) { dao.gabung(c) { UUID.randomUUID().toString() } }
+
+    /** Memblokir; hanya untuk utas latar. */
+    fun namaMediaLangsung(): List<String> = dao.semuaMedia().map { it.berkas }
 
     suspend fun bersihkanSampah(): Int = withContext(io) {
         val daftar = dao.lewatBatas(jam() - HARI_SAMPAH * MS_SEHARI)

@@ -52,6 +52,7 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
     val daftar by remember(tab, saring) {
         app.repo.daftar(if (tab == 0) setOf(Jenis.CERITA) else setOf(Jenis.CATATAN, Jenis.CEKLIS), saring)
     }.collectAsStateWithLifecycle(null as List<IsiLengkap>?)
+    val cadangan by app.cadangan.status.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         BilahAtas("Wovenote", null) {
             IconButton({ nav.buka(Layar.Cari) }) { Icon(Icons.Filled.Search, "Cari") }
@@ -72,6 +73,9 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
                     }
                 }
                 items(baru.take(3), { "baru-" + it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
+            }
+            if (!cadangan.teksDipilih || cadangan.gagal != null || !cadangan.mediaDipilih) item("cadangan") {
+                TombolTeks(when { !cadangan.teksDipilih -> "Belum dicadangkan. Atur sekarang"; cadangan.gagal != null -> "Cadangan bermasalah. Periksa"; else -> "Foto dan suara belum dicadangkan" }, ikon(R.drawable.ikon_awan), Modifier.padding(horizontal = 8.dp)) { nav.buka(Layar.Cadangan) }
             }
             item("tab") {
                 TabRow(tab, Modifier.padding(top = 8.dp), containerColor = MaterialTheme.colorScheme.background) {

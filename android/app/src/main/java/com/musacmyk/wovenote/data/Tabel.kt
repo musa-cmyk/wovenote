@@ -47,6 +47,9 @@ data class Label(@PrimaryKey val id: String, val nama: String)
 @Entity(tableName = "isi_label", primaryKeys = ["isiId", "labelId"], indices = [Index("labelId")])
 data class IsiLabel(val isiId: String, val labelId: String)
 
+/** Seluruh isi basis data, untuk cadangan. */
+data class IsiCadangan(val isi: List<Isi>, val media: List<Media>, val butir: List<Butir>, val label: List<Label>, val isiLabel: List<IsiLabel>)
+
 data class IsiLengkap(
     @Embedded val isi: Isi,
     @Relation(parentColumn = "id", entityColumn = "isiId") val media: List<Media>,

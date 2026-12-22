@@ -2,7 +2,7 @@
 
 Aplikasi Android untuk mencatat momen keluarga dan catatan sehari-hari dalam hitungan detik, lalu merapikannya saat senggang.
 
-**Status:** versi uji Tahap 1. Bisa mencatat teks, foto, dan suara; merapikan menjadi Cerita, Catatan, atau Ceklis; label, pencarian, widget, Sampah, dan kunci aplikasi. Belum ada cadangan ke Google Drive. Daftar uji: [docs/uji-tahap-1.md](docs/uji-tahap-1.md).
+**Status:** versi uji Tahap 1. Bisa mencatat teks, foto, dan suara; merapikan menjadi Cerita, Catatan, atau Ceklis; label, pencarian, widget, Sampah, dan kunci aplikasi. Cadangan ditulis ke berkas pilihan pengguna, misalnya di Google Drive. Daftar uji: [docs/uji-tahap-1.md](docs/uji-tahap-1.md).
 
 ## Privasi
 

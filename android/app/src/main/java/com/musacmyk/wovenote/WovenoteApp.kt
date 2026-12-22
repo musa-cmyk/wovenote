@@ -1,6 +1,7 @@
 package com.musacmyk.wovenote
 
 import android.app.Application
+import com.musacmyk.wovenote.cadangan.Cadangan
 import com.musacmyk.wovenote.data.Db
 import com.musacmyk.wovenote.data.Repo
 import com.musacmyk.wovenote.kunci.AturanKunci
@@ -10,13 +11,13 @@ import com.musacmyk.wovenote.suara.Transkrip
 import com.musacmyk.wovenote.suara.TranskripAndroid
 import com.musacmyk.wovenote.suara.perbaikiWav
 import com.musacmyk.wovenote.ui.CatatViewModel
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.time.LocalDate
 
 class WovenoteApp : Application() {
     /** Hidup selama aplikasi hidup, supaya simpan tidak batal ketika layar ditutup. */
@@ -26,6 +27,7 @@ class WovenoteApp : Application() {
     val pengaturan by lazy { Pengaturan(this) }
     val aturanKunci by lazy { AturanKunci(pengaturan.kunci) }
     val perekam by lazy { Perekam(this) }
+    val cadangan by lazy { Cadangan(this, repo, media.folder) }
     val transkrip: Transkrip by lazy { TranskripAndroid(this) }
 
     override fun onCreate() {

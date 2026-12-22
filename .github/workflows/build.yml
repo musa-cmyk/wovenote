@@ -93,4 +93,4 @@ jobs:
           prerelease: true
           files: out/*
           body: |
-            Versi uji. Belum ada cadangan ke Google Drive: jangan simpan kenangan penting hanya di sini.
+            Versi uji. Atur cadangan di Pengaturan sebelum menyimpan kenangan penting.
