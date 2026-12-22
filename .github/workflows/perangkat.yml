@@ -38,7 +38,12 @@ jobs:
             adb pull /sdcard/Download /tmp/potret || true
       - name: Cetak tangkapan layar contoh
         run: |
-          sudo apt-get install -y -q webp > /dev/null
+          sudo apt-get install -y -q webp poppler-utils > /dev/null
           for f in /tmp/potret/wn-*.png; do [ -f "$f" ] && cwebp -quiet -q 60 -resize 432 0 "$f" -o "${f%.png}.webp" && echo "BERKAS $(basename "${f%.png}").webp $(base64 -w0 "${f%.png}.webp")"; done
-          [ -f /tmp/potret/wn-buku.pdf ] && echo "BERKAS wn-buku.pdf $(base64 -w0 /tmp/potret/wn-buku.pdf)"
+          ls -l /tmp/potret
+          if [ -f /tmp/potret/wn-buku.pdf ]; then
+            pdffonts /tmp/potret/wn-buku.pdf
+            pdftoppm -r 75 -png /tmp/potret/wn-buku.pdf /tmp/potret/hal
+            for f in /tmp/potret/hal-*.png; do cwebp -quiet -q 60 "$f" -o "${f%.png}.webp"; echo "BERKAS wn-$(basename "${f%.png}").webp $(base64 -w0 "${f%.png}.webp")"; done
+          fi
           exit "$(cat android/hasil.txt)"
