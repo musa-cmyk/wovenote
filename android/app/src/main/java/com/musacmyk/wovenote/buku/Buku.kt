@@ -18,6 +18,7 @@ import com.musacmyk.wovenote.ui.tanggalBuku
 import java.io.File
 import java.io.OutputStream
 import java.time.LocalDate
+import kotlin.math.sqrt
 
 /** A5 dalam titik PDF (1/72 inci). */
 private const val LEBAR = 420
@@ -80,13 +81,14 @@ fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: 
 
 fun susunBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, kertas: Kertas): Int {
     val buku = Penulis(kertas)
+    val sisi = sisiFoto(cerita.sumOf { i -> i.media.count { it.jenis == "foto" } })
     buku.sampul(judul, rentang)
     for ((n, i) in cerita.withIndex()) {
         buku.mulaiCerita(n == 0)
         buku.teks(tanggalBuku(LocalDate.ofEpochDay(i.isi.tanggal)), huruf(9f, ABU), 4)
         if (i.isi.judul.isNotBlank()) buku.teks(i.isi.judul.trim(), huruf(17f, HITAM, Typeface.BOLD), 10)
         buku.teks((i.isi.cerita?.takeIf { it.isNotBlank() } ?: i.isi.teks).trim(), huruf(11f, HITAM), 12)
-        i.media.filter { it.jenis == "foto" }.forEach { m -> bacaFoto(File(folder, m.berkas))?.let { buku.foto(it); it.recycle() } }
+        i.media.filter { it.jenis == "foto" }.forEach { m -> bacaFoto(File(folder, m.berkas), sisi)?.let { buku.foto(it); it.recycle() } }
     }
     buku.selesai()
     return buku.halaman
@@ -166,19 +168,20 @@ private class Penulis(private val kertas: Kertas) {
     fun selesai() = tutup()
 }
 
-private const val SISI_FOTO = 1_000
+/** PdfDocument menahan semua foto sampai ditulis, jadi sisi terpanjangnya mengecil kalau fotonya banyak (total sekitar 250 MB, 4 byte per piksel, rasio 4:3). */
+fun sisiFoto(jumlah: Int): Int = sqrt(250_000_000.0 / (3 * maxOf(1, jumlah))).toInt().coerceIn(400, 1_000)
 
 /** Diperkecil supaya PDF tidak membengkak; null kalau berkasnya hilang atau rusak. */
-private fun bacaFoto(f: File): Bitmap? = runCatching {
+private fun bacaFoto(f: File, sisi: Int): Bitmap? = runCatching {
     if (Build.VERSION.SDK_INT >= 28) ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
         d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         val terbesar = maxOf(info.size.width, info.size.height)
-        if (terbesar > SISI_FOTO) d.setTargetSize(maxOf(1, info.size.width * SISI_FOTO / terbesar), maxOf(1, info.size.height * SISI_FOTO / terbesar))
+        if (terbesar > sisi) d.setTargetSize(maxOf(1, info.size.width * sisi / terbesar), maxOf(1, info.size.height * sisi / terbesar))
     } else {
         val ukuran = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, ukuran)
         var bagi = 1
-        while (maxOf(ukuran.outWidth, ukuran.outHeight) / (bagi * 2) >= SISI_FOTO) bagi *= 2
+        while (maxOf(ukuran.outWidth, ukuran.outHeight) / (bagi * 2) >= sisi) bagi *= 2
         BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = bagi })
     }
 }.getOrNull()

@@ -55,4 +55,11 @@ class BukuTest {
         assertEquals(gambarHalaman.size, halaman)
         assertTrue("halaman: $halaman", halaman in 5..9)
     }
+
+    @Test fun `foto mengecil kalau jumlahnya banyak`() {
+        assertEquals(1_000, sisiFoto(0))
+        assertEquals(1_000, sisiFoto(80))
+        assertEquals(500, sisiFoto(333))
+        assertEquals(400, sisiFoto(5_000))
+    }
 }
