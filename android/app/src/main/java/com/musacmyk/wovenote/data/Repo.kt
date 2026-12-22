@@ -79,6 +79,9 @@ class Repo(private val db: Db, private val folderMedia: File, private val jam: (
         dao.gantiLabel(isi.copy(diubah = jam()), labelId)
     }
 
+    /** null berarti kembali memakai tulisan asli. */
+    suspend fun aturCerita(id: String, cerita: String?) = withContext(io) { dao.ubah(id) { it.copy(cerita = cerita, diubah = jam()) } }
+
     suspend fun keSampah(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = jam(), diubah = jam()) } }
 
     suspend fun pulihkan(id: String) = withContext(io) { dao.ubah(id) { it.copy(dihapus = null, diubah = jam()) } }

@@ -13,6 +13,8 @@ sealed interface Layar {
     data object Sampah : Layar
     data object Pengaturan : Layar
     data object Cadangan : Layar
+    data object PengaturanAi : Layar
+    class Rapi(val vm: RapiViewModel) : Layar
     data class Detail(val id: String) : Layar
     /** [dariWidget] boleh tampil saat terkunci karena isinya baru dibuat di layar itu juga. */
     class Catat(val vm: CatatViewModel, val mulai: Mulai, val dariWidget: Boolean) : Layar {

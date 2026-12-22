@@ -128,6 +128,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
         BilahAtas(if (vm.baru) "Catat" else "Ubah", onSelesai) { TombolTeks("Selesai", Icons.Filled.Check, onKlik = onSelesai) }
         if (!vm.baru) TextField(s.judul, vm::ubahJudul, Modifier.fillMaxWidth().padding(horizontal = 4.dp), enabled = s.siap, singleLine = true, textStyle = MaterialTheme.typography.titleLarge, placeholder = { Text("Judul (boleh kosong)") }, colors = polos)
         TextField(s.teks, vm::ubahTeks, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp).focusRequester(fokus), enabled = s.siap, textStyle = MaterialTheme.typography.bodyLarge, placeholder = { Text("Ada apa hari ini? Beberapa kata saja cukup.") }, colors = polos)
+        if (s.punyaRapian) TeksRedup("Ini tulisan aslinya. Hasil rapian tidak ikut berubah; ketuk Rapikan lagi setelah selesai.", Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         if (s.media.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             s.media.forEachIndexed { i, m ->
                 val berkas = File(app.media.folder, m.berkas)

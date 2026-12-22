@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.Butir
 import com.musacmyk.wovenote.data.IsiLengkap
@@ -58,6 +60,7 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
     val isi by remember(id) { app.repo.satu(id) }.collectAsStateWithLifecycle(null)
     val label by remember { app.repo.semuaLabel() }.collectAsStateWithLifecycle(emptyList())
     val i = isi
+    var lihatAsli by rememberSaveable(id) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().imePadding()) {
         BilahAtas("", nav::kembali) {
             if (i != null) {
@@ -82,9 +85,21 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
                 val lama = i.butir
                 nav.pesan = Pesan("\"${it.teks}\" dihapus", "Urungkan") { app.scope.launch { app.repo.aturButir(id, lama) } }
             }) { app.scope.launch { app.repo.aturButir(id, it) } }
-            if (i.isi.teks.isNotBlank()) {
+            val cerita = i.isi.cerita?.takeIf { i.isi.jenis != Jenis.CEKLIS }
+            if (cerita != null) {
+                SelectionContainer { Text(cerita, style = MaterialTheme.typography.bodyLarge) }
+                TombolTeks(if (lihatAsli) "Sembunyikan tulisan asli" else "Lihat tulisan asli", ikon(R.drawable.ikon_catatan)) { lihatAsli = !lihatAsli }
+            }
+            if (i.isi.teks.isNotBlank() && (cerita == null || lihatAsli)) {
                 if (i.isi.jenis == Jenis.CEKLIS) TeksRedup("Tulisan asli")
-                SelectionContainer { Text(i.isi.teks, style = MaterialTheme.typography.bodyLarge, color = if (i.isi.jenis == Jenis.CEKLIS) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground) }
+                SelectionContainer { Text(i.isi.teks, style = MaterialTheme.typography.bodyLarge, color = if (i.isi.jenis == Jenis.CEKLIS || cerita != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground) }
+            }
+            if (i.isi.teks.isNotBlank() && i.isi.jenis != Jenis.CEKLIS) Row(Modifier.horizontalScroll(rememberScrollState())) {
+                TombolTeks(if (cerita == null) "Rapikan tulisan" else "Rapikan lagi", Icons.Filled.Star) { nav.buka(Layar.Rapi(RapiViewModel(app.repo, app.perapi, id, app.scope))) }
+                if (cerita != null) TombolTeks("Pakai yang asli", ikon(R.drawable.ikon_urungkan)) {
+                    app.scope.launch { app.repo.aturCerita(id, null) }
+                    nav.pesan = Pesan("Kembali ke tulisan asli", "Urungkan") { app.scope.launch { app.repo.aturCerita(id, cerita) } }
+                }
             }
             i.media.filter { it.jenis == "suara" }.forEach { PemutarSuara(File(app.media.folder, it.berkas)) }
             HorizontalDivider()

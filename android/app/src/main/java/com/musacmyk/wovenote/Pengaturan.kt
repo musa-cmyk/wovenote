@@ -1,6 +1,7 @@
 package com.musacmyk.wovenote
 
 import android.content.Context
+import com.musacmyk.wovenote.ai.MODEL_BAWAAN
 
 enum class IzinSuara { TANYA, YA, TIDAK }
 
@@ -11,6 +12,15 @@ class Pengaturan(context: Context) {
     var kunci: Boolean
         get() = prefs.getBoolean("kunci", false)
         set(v) = prefs.edit().putBoolean("kunci", v).apply()
+
+    var modelAi: String
+        get() = prefs.getString("model_ai", null) ?: MODEL_BAWAAN
+        set(v) = prefs.edit().putString("model_ai", v).apply()
+
+    /** Pengguna sudah membaca penjelasan bahwa tulisan dikirim ke Gemini. */
+    var izinAi: Boolean
+        get() = prefs.getBoolean("izin_ai", false)
+        set(v) = prefs.edit().putBoolean("izin_ai", v).apply()
 
     /** Boleh tidaknya rekaman dikirim ke layanan suara bawaan HP. */
     var izinSuara: IzinSuara

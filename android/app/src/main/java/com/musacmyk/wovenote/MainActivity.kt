@@ -52,8 +52,10 @@ import com.musacmyk.wovenote.ui.DetailUi
 import com.musacmyk.wovenote.ui.IkonTeks
 import com.musacmyk.wovenote.ui.Layar
 import com.musacmyk.wovenote.ui.Navigasi
+import com.musacmyk.wovenote.ui.PengaturanAiUi
 import com.musacmyk.wovenote.ui.PengaturanUi
 import com.musacmyk.wovenote.ui.Pesan
+import com.musacmyk.wovenote.ui.RapiUi
 import com.musacmyk.wovenote.ui.RapikanUi
 import com.musacmyk.wovenote.ui.SampahUi
 import com.musacmyk.wovenote.ui.WovenoteTheme
@@ -182,6 +184,8 @@ class MainActivity : FragmentActivity() {
                             Layar.Cari -> CariUi(app, nav)
                             Layar.Sampah -> SampahUi(app, nav)
                             Layar.Pengaturan -> PengaturanUi(app, nav, ::aturKunci)
+                            Layar.PengaturanAi -> PengaturanAiUi(app, nav)
+                            is Layar.Rapi -> RapiUi(app, nav, layar)
                             Layar.Cadangan -> CadanganUi(app, nav)
                             is Layar.Detail -> DetailUi(app, nav, layar.id)
                             is Layar.Catat -> CatatUi(app, layar, ::kembali)

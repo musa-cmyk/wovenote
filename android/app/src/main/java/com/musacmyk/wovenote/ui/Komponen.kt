@@ -90,7 +90,7 @@ fun BarisIsi(i: IsiLengkap, folder: File, onKlik: () -> Unit) {
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(judulTampil(i), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val kutipan = if (i.isi.jenis == Jenis.CEKLIS) kemajuan(i.butir) else i.isi.teks.replace('\n', ' ').trim().takeIf { i.isi.judul.isNotBlank() || it.length > 40 }
+            val kutipan = if (i.isi.jenis == Jenis.CEKLIS) kemajuan(i.butir) else (i.isi.cerita ?: i.isi.teks).replace('\n', ' ').trim().takeIf { i.isi.judul.isNotBlank() || it.length > 40 }
             if (!kutipan.isNullOrBlank()) Text(kutipan, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val info = listOfNotNull(tanggalLengkap(LocalDate.ofEpochDay(i.isi.tanggal)), "ada suara".takeIf { _ -> i.media.any { it.jenis == "suara" } }) + i.label.map { it.nama }
             Text(info.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

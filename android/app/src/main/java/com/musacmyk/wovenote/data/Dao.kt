@@ -83,7 +83,7 @@ abstract class IsiDao {
             val lama = ambil(isi.id)
             if (lama != null && lama.isi.diubah >= isi.diubah) continue
             val butirBaru = butir[isi.id].orEmpty()
-            if (lama != null && (lama.isi.teks != isi.teks || lama.isi.judul != isi.judul || lama.butir.map { it.teks }.toSet() != butirBaru.map { it.teks }.toSet())) {
+            if (lama != null && (lama.isi.teks != isi.teks || lama.isi.judul != isi.judul || (lama.isi.cerita != null && lama.isi.cerita != isi.cerita) || lama.butir.map { it.teks }.toSet() != butirBaru.map { it.teks }.toSet())) {
                 val id = idBaru()
                 simpan(lama.isi.copy(id = id, judul = "${lama.isi.judul} (versi HP ini)".trim()))
                 tambahButir(lama.butir.map { it.copy(id = idBaru(), isiId = id) })

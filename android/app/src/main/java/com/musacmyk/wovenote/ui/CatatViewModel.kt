@@ -35,6 +35,8 @@ data class CatatState(
     val media: List<Media> = emptyList(),
     val pesan: String? = null,
     val tersimpan: Boolean = false,
+    /** Sudah ada hasil rapian; yang diketik di sini hanya mengubah tulisan asli. */
+    val punyaRapian: Boolean = false,
     /** false selama isi lama masih dimuat; layar belum boleh diketik. */
     val siap: Boolean = true,
     val mengubahSuara: Boolean = false,
@@ -63,7 +65,7 @@ class CatatViewModel(
     init {
         if (!baru) scope.launch {
             repo.ambil(id)?.let { i ->
-                _state.update { it.copy(judul = i.isi.judul, teks = i.isi.teks, tanggal = LocalDate.ofEpochDay(i.isi.tanggal), media = i.media, tersimpan = true, siap = true) }
+                _state.update { it.copy(judul = i.isi.judul, teks = i.isi.teks, tanggal = LocalDate.ofEpochDay(i.isi.tanggal), media = i.media, punyaRapian = i.isi.cerita != null, tersimpan = true, siap = true) }
             }
         }
     }

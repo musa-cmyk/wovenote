@@ -1,6 +1,9 @@
 package com.musacmyk.wovenote
 
 import android.app.Application
+import com.musacmyk.wovenote.ai.GeminiPerapi
+import com.musacmyk.wovenote.ai.KunciAi
+import com.musacmyk.wovenote.ai.Perapi
 import com.musacmyk.wovenote.cadangan.Cadangan
 import com.musacmyk.wovenote.data.Db
 import com.musacmyk.wovenote.data.Repo
@@ -28,6 +31,8 @@ class WovenoteApp : Application() {
     val aturanKunci by lazy { AturanKunci(pengaturan.kunci) }
     val perekam by lazy { Perekam(this) }
     val cadangan by lazy { Cadangan(this, repo, media.folder) }
+    val kunciAi by lazy { KunciAi(this) }
+    val perapi: Perapi by lazy { GeminiPerapi(kunciAi::ambil, { pengaturan.modelAi }) }
     val transkrip: Transkrip by lazy { TranskripAndroid(this) }
 
     override fun onCreate() {
