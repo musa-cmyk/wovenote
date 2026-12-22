@@ -60,6 +60,7 @@ import coil.compose.AsyncImage
 import com.musacmyk.wovenote.IzinSuara
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.MS_SEHARI
+import com.musacmyk.wovenote.data.Media
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
@@ -74,6 +75,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
     val detik by app.perekam.detik.collectAsStateWithLifecycle()
     var merekam by remember(vm) { mutableStateOf(false) }
     var pilihTanggal by remember { mutableStateOf(false) }
+    var hapus by remember { mutableStateOf<Media?>(null) }
     val fokus = remember { FocusRequester() }
     val siklus = LocalLifecycleOwner.current.lifecycle
 
@@ -128,10 +130,10 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
                 val berkas = File(app.media.folder, m.berkas)
                 if (m.jenis == "foto") Box {
                     AsyncImage(berkas, "Foto ${i + 1}", Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
-                    IconButton({ vm.hapusMedia(m.id) }, Modifier.align(Alignment.TopEnd)) { Icon(Icons.Filled.Close, "Hapus foto ${i + 1}", tint = Color.White) }
+                    IconButton({ hapus = m }, Modifier.align(Alignment.TopEnd)) { Icon(Icons.Filled.Close, "Hapus foto ${i + 1}", tint = Color.White) }
                 } else if (!merekam || i != s.media.lastIndex) Row(verticalAlignment = Alignment.CenterVertically) {
                     PemutarSuara(berkas)
-                    IconButton({ vm.hapusMedia(m.id) }) { Icon(Icons.Filled.Close, "Hapus suara") }
+                    IconButton({ hapus = m }) { Icon(Icons.Filled.Close, "Hapus suara") }
                 }
             }
         }
@@ -150,6 +152,12 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
             dismissButton = { TextButton({ jawab(IzinSuara.TIDAK) }) { Text("Simpan suara saja") } },
             title = { Text("Ubah suara menjadi teks?") },
             text = { Text("Untuk mengubah suara menjadi teks, rekaman ini bisa dikirim ke layanan suara bawaan HP-mu (biasanya Google). Lanjutkan? Pilihan ini bisa diganti di Pengaturan.") })
+    }
+    hapus?.let { m ->
+        val nama = if (m.jenis == "foto") "foto" else "rekaman suara"
+        AlertDialog({ hapus = null }, { TextButton({ vm.hapusMedia(m.id); hapus = null }) { Text("Hapus") } },
+            dismissButton = { TextButton({ hapus = null }) { Text("Batal") } },
+            title = { Text("Hapus $nama ini?") }, text = { Text("Yang dihapus dari sini langsung hilang dan tidak masuk Sampah.") })
     }
     if (pilihTanggal) {
         val kalender = rememberDatePickerState(s.tanggal.toEpochDay() * MS_SEHARI)

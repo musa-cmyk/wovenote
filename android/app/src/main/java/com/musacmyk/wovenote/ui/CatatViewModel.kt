@@ -58,6 +58,7 @@ class CatatViewModel(
     val state: StateFlow<CatatState> = _state
     private val antre = Mutex()
     private var tunda: Job? = null
+    private var ditutup = false
 
     init {
         if (!baru) scope.launch {
@@ -89,6 +90,7 @@ class CatatViewModel(
 
     /** Dipanggil saat layar ditinggalkan. Isi yang sudah dikosongkan tidak dibiarkan menggantung di daftar. */
     fun tutup() {
+        ditutup = true
         tunda?.cancel()
         scope.launch {
             simpan()
@@ -161,11 +163,16 @@ class CatatViewModel(
             val hasil = transkrip.ubah(simpanMedia.berkas(berkas))
             _state.update { it.copy(mengubahSuara = false) }
             when (hasil) {
-                is HasilTranskrip.Teks -> ubah { it.copy(teks = gabungTeks(it.teks, hasil.isi)) }
+                is HasilTranskrip.Teks -> if (ditutup) susulkan(hasil.isi) else ubah { it.copy(teks = gabungTeks(it.teks, hasil.isi)) }
                 is HasilTranskrip.Gagal -> _state.update { it.copy(pesan = hasil.pesan) }
                 HasilTranskrip.TidakDidukung -> _state.update { it.copy(pesan = "Suara tersimpan. Untuk menulis dengan suara, pakai tombol mikrofon di keyboard.") }
             }
         }
+    }
+
+    /** Layar sudah ditutup, jadi teksnya di sini bisa basi: tambahkan ke isi terbaru di basis data. */
+    private suspend fun susulkan(teks: String) {
+        repo.ambil(id)?.isi?.let { repo.simpan(it.copy(teks = gabungTeks(it.teks, teks))) }
     }
 
     fun tanyaIzin(mediaId: String) = _state.update { it.copy(tanyaIzin = mediaId) }

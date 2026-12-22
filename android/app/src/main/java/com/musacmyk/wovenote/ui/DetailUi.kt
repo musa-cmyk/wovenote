@@ -78,7 +78,10 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
             i.media.filter { it.jenis == "foto" }.forEachIndexed { n, m ->
                 AsyncImage(File(app.media.folder, m.berkas), "Foto ${n + 1}", Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.FillWidth)
             }
-            if (i.isi.jenis == Jenis.CEKLIS) DaftarButir(i) { app.scope.launch { app.repo.aturButir(id, it) } }
+            if (i.isi.jenis == Jenis.CEKLIS) DaftarButir(i, {
+                val lama = i.butir
+                nav.pesan = Pesan("\"${it.teks}\" dihapus", "Urungkan") { app.scope.launch { app.repo.aturButir(id, lama) } }
+            }) { app.scope.launch { app.repo.aturButir(id, it) } }
             if (i.isi.teks.isNotBlank()) {
                 if (i.isi.jenis == Jenis.CEKLIS) TeksRedup("Tulisan asli")
                 SelectionContainer { Text(i.isi.teks, style = MaterialTheme.typography.bodyLarge, color = if (i.isi.jenis == Jenis.CEKLIS) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground) }
@@ -94,7 +97,7 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
 }
 
 @Composable
-private fun DaftarButir(i: IsiLengkap, onUbah: (List<Butir>) -> Unit) {
+private fun DaftarButir(i: IsiLengkap, onHapus: (Butir) -> Unit, onUbah: (List<Butir>) -> Unit) {
     var baru by rememberSaveable(i.isi.id) { mutableStateOf("") }
     fun tambah() {
         if (baru.isBlank()) return
@@ -108,7 +111,7 @@ private fun DaftarButir(i: IsiLengkap, onUbah: (List<Butir>) -> Unit) {
                 Checkbox(b.selesai, { selesai -> onUbah(i.butir.map { if (it.id == b.id) it.copy(selesai = selesai) else it }) })
                 Text(b.teks, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, textDecoration = if (b.selesai) TextDecoration.LineThrough else null)
                 if (n > 0) IconButton({ onUbah(i.butir.toMutableList().apply { add(n - 1, removeAt(n)) }) }) { Icon(Icons.Filled.KeyboardArrowUp, "Naikkan ${b.teks}") }
-                IconButton({ onUbah(i.butir - b) }) { Icon(Icons.Filled.Close, "Hapus ${b.teks}") }
+                IconButton({ onUbah(i.butir - b); onHapus(b) }) { Icon(Icons.Filled.Close, "Hapus ${b.teks}") }
             }
         }
         OutlinedTextField(baru, { baru = it }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, placeholder = { Text("Tambah isi") },

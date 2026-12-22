@@ -29,8 +29,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -151,6 +151,8 @@ class MainActivity : FragmentActivity() {
     private fun Isi() {
         val kabar = remember { SnackbarHostState() }
         val pesan = nav.pesan
+        val ingatan = rememberSaveableStateHolder()
+        LaunchedEffect(nav.tumpukan.size) { if (Layar.Cari !in nav.tumpukan) ingatan.removeState("Cari") }
         LaunchedEffect(pesan) {
             if (pesan == null) return@LaunchedEffect
             if (kabar.showSnackbar(pesan.teks, pesan.aksi, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) pesan.lakukan()
@@ -161,7 +163,8 @@ class MainActivity : FragmentActivity() {
                 if (nav.terkunci) Terkunci() else {
                     BackHandler(nav.tumpukan.size > 1) { kembali() }
                     val layar = nav.puncak
-                    key(layar) {
+                    // Posisi gulir dan tab tetap ada saat kembali dari layar lain.
+                    ingatan.SaveableStateProvider(if (layar is Layar.Catat) "Catat-${System.identityHashCode(layar)}" else layar.toString()) {
                         when (layar) {
                             Layar.Beranda -> BerandaUi(app, nav)
                             Layar.Rapikan -> RapikanUi(app, nav)
