@@ -1,0 +1,93 @@
+name: Build Wovenote (Android)
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Uji dan APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Pastikan kode tidak memuat rahasia
+        run: |
+          bash scripts/uji-cek-rahasia.sh
+          bash scripts/cek-rahasia.sh .
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS: ${{ secrets.WOVENOTE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/wovenote.p12"
+            echo "WOVENOTE_KEYSTORE=$RUNNER_TEMP/wovenote.p12" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::WOVENOTE_KEYSTORE_B64 belum diisi"
+            exit 1
+          else
+            echo "::warning::WOVENOTE_KEYSTORE_B64 belum diisi: APK ini hanya untuk percobaan."
+          fi
+
+      - name: Uji dan build
+        working-directory: android
+        env:
+          WOVENOTE_KEY_PASS: ${{ secrets.WOVENOTE_KEY_PASS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace -PbuildNumber=${{ github.run_number }}
+
+      - name: Periksa isi APK
+        run: |
+          mkdir -p out "$RUNNER_TEMP/isi"
+          cp android/app/build/outputs/apk/release/app-release.apk out/Wovenote-uji-${{ github.run_number }}.apk
+          unzip -q out/*.apk -d "$RUNNER_TEMP/isi"
+          bash scripts/cek-rahasia.sh "$RUNNER_TEMP/isi"
+
+      - name: Laporan uji
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-uji
+          path: android/app/build/reports/tests
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+
+  prarilis:
+    name: Terbitkan pra-rilis uji
+    needs: android
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: out
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: uji-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Wovenote uji ${{ github.run_number }}
+          prerelease: true
+          files: out/*
+          body: |
+            Versi uji. Belum ada cadangan ke Google Drive: jangan simpan kenangan penting hanya di sini.
