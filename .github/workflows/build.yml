@@ -65,10 +65,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Skema basis data
-        uses: actions/upload-artifact@v4
-        with:
-          name: skema
-          path: android/app/schemas
+        run: find android/app/schemas -name '*.json' -print -exec cat {} \;
 
       - uses: actions/upload-artifact@v4
         with:

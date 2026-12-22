@@ -9,6 +9,7 @@ import com.musacmyk.wovenote.media.SimpanMedia
 import com.musacmyk.wovenote.suara.HasilTranskrip
 import com.musacmyk.wovenote.suara.Transkrip
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -32,10 +33,11 @@ import java.time.LocalDate
 class CatatViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var db: Db
+    private var tundaTranskrip = 0L
     private var hasil: HasilTranskrip = HasilTranskrip.TidakDidukung
     private val transkrip = object : Transkrip {
         override suspend fun butuhIzinKirim() = false
-        override suspend fun ubah(wav: File) = hasil
+        override suspend fun ubah(wav: File): HasilTranskrip { delay(tundaTranskrip); return hasil }
     }
 
     @Before fun siap() { db = dbUji() }
@@ -116,6 +118,21 @@ class CatatViewModelTest {
         val vm = vm(); vm.ubahTeks("Sore tadi"); rekam(vm)
         assertEquals("Sore tadi\n\nhujan", semua().single().isi.teks)
         assertEquals("suara", semua().single().media.single().jenis)
+    }
+
+    @Test fun transkrip_selesai_setelah_ditutup_tidak_menimpa_suntingan_baru() = runTest {
+        hasil = HasilTranskrip.Teks("hujan")
+        tundaTranskrip = 10_000
+        val lama = vm(); lama.ubahTeks("awal"); advanceUntilIdle()
+        var id = ""
+        lama.mulaiRekam { mediaId, berkas -> id = mediaId; berkas.writeText("suara") }
+        advanceTimeBy(100); runCurrent()
+        lama.selesaiRekam(id, 3, ubahKeTeks = true); runCurrent()
+        lama.tutup(); runCurrent()
+        val baru = vm(semua().single().isi.id); runCurrent()
+        baru.ubahTeks("awal disunting"); baru.tutup(); runCurrent()
+        advanceUntilIdle()
+        assertEquals("awal disunting\n\nhujan", semua().single().isi.teks)
     }
 
     @Test fun transkrip_gagal_suara_tetap_ada() = runTest {
