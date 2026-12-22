@@ -67,7 +67,7 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
     val standar by Standar.state.collectAsStateWithLifecycle()
     val gulir = rememberLazyListState()
     // Daftar menahan posisi pada baris lama, jadi kartu "Belum dirapikan" yang baru muncul bisa tersembunyi di atas layar.
-    LaunchedEffect(baru.size) { if (baru.isNotEmpty() && gulir.firstVisibleItemIndex <= 5) gulir.scrollToItem(0) }
+    LaunchedEffect(baru.size) { if (baru.isNotEmpty() && gulir.firstVisibleItemIndex <= 5) gulir.requestScrollToItem(0) }
     var lonceng by remember { mutableStateOf(false) }
     var dukung by remember { mutableStateOf(false) }
     val kenangan = remember(daftar, tab) { if (tab == 0) kenangan(daftar.orEmpty(), LocalDate.now()) else emptyList() }
