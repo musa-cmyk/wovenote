@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -27,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +65,9 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
     }.collectAsStateWithLifecycle(null as List<IsiLengkap>?)
     val cadangan by app.cadangan.status.collectAsStateWithLifecycle()
     val standar by Standar.state.collectAsStateWithLifecycle()
+    val gulir = rememberLazyListState()
+    // Daftar menahan posisi pada baris lama, jadi kartu "Belum dirapikan" yang baru muncul bisa tersembunyi di atas layar.
+    LaunchedEffect(baru.size) { if (baru.isNotEmpty() && gulir.firstVisibleItemIndex <= 5) gulir.scrollToItem(0) }
     var lonceng by remember { mutableStateOf(false) }
     var dukung by remember { mutableStateOf(false) }
     val kenangan = remember(daftar, tab) { if (tab == 0) kenangan(daftar.orEmpty(), LocalDate.now()) else emptyList() }
@@ -72,7 +77,7 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
             IconButton({ nav.buka(Layar.Cari) }) { Icon(Icons.Filled.Search, "Cari") }
             IconButton({ nav.buka(Layar.Pengaturan) }) { Icon(Icons.Filled.Settings, "Pengaturan") }
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), gulir) {
             if (baru.isNotEmpty()) {
                 item("baru-judul") {
                     Surface(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).clickable { nav.buka(Layar.Rapikan) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {

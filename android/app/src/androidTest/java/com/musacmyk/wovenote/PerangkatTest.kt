@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -74,8 +75,9 @@ class PerangkatTest {
             app.repo.aturButir("u4", listOf(Butir("b1", "u4", "susu", true, 0), Butir("b2", "u4", "telur", false, 1)))
             app.repo.simpan(isi("u5", hariIni, "telepon ibu nanti malam", jenis = Jenis.BARU))
         }
-        tunggu("setahun lalu"); potret("1-beranda")
-        layar.onNodeWithText("Hujan dan sandal putus").performClick(); tunggu("Lihat tulisan asli"); potret("2-detail")
+        tunggu("setahun lalu"); layar.waitForIdle()
+        layar.onNodeWithText("Belum dirapikan", substring = true).assertIsDisplayed(); potret("1-beranda")
+        layar.onAllNodesWithText("Hujan dan sandal putus").onFirst().performClick(); tunggu("Lihat tulisan asli"); potret("2-detail")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
         layar.onNodeWithText("Catat").performClick(); tunggu("Bantu aku ingat")
         layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("jalan pagi ke sawah"); potret("3-catat")
