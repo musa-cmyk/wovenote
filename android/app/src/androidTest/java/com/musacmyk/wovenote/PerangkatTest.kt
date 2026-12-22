@@ -1,0 +1,99 @@
+package com.musacmyk.wovenote
+
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.musacmyk.wovenote.ai.KunciAi
+import com.musacmyk.wovenote.buku.tulisBuku
+import com.musacmyk.wovenote.data.Butir
+import com.musacmyk.wovenote.data.Isi
+import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.data.Media
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.LocalDate
+
+/** Bagian yang hanya bisa dibuktikan di Android asli: PDF, Android Keystore, dan alur layar. Isinya contoh, bukan data orang. */
+@RunWith(AndroidJUnit4::class)
+class PerangkatTest {
+    @get:Rule val layar = createAndroidComposeRule<MainActivity>()
+    private val instrumen = InstrumentationRegistry.getInstrumentation()
+    private val app get() = instrumen.targetContext.applicationContext as WovenoteApp
+
+    private fun potret(nama: String) {
+        layar.waitForIdle()
+        Thread.sleep(700)
+        ParcelFileDescriptor.AutoCloseInputStream(instrumen.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/wn-$nama.png")).use { it.readBytes() }
+    }
+
+    private fun tunggu(teks: String) = layar.waitUntil(10_000) { layar.onAllNodesWithText(teks, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun kunci_ai_tersimpan_terenkripsi() {
+        val k = KunciAi(app)
+        assertTrue(k.simpan(" rahasia-uji "))
+        assertEquals("rahasia-uji", KunciAi(app).ambil())
+        assertFalse(File(app.dataDir, "shared_prefs/ai.xml").takeIf { it.exists() }?.readText().orEmpty().contains("rahasia-uji"))
+        k.hapus()
+        assertNull(k.ambil())
+    }
+
+    @Test fun alur_utama_dan_buku() {
+        val hariIni = LocalDate.now()
+        val nama = "22222222-2222-2222-2222-222222222222.jpg"
+        val b = Bitmap.createBitmap(1600, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(196, 160, 110)) }
+        app.media.berkas(nama).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        val cerita = "Sore tadi hujan turun dan kami berteduh di sebuah warung. Sandalku putus, dan istriku tertawa karenanya."
+        runBlocking {
+            fun isi(id: String, t: LocalDate, teks: String, judul: String = "", jenis: Jenis = Jenis.CERITA, rapi: String? = null) = Isi(id, jenis, t.toEpochDay(), judul, teks, rapi, 1, 1)
+            app.repo.simpan(isi("u1", hariIni.minusYears(1), "td sore ujan, neduh di warung, istri ketawa gara2 sandalku putus", "Hujan dan sandal putus", rapi = cerita))
+            app.repo.tambahMedia(Media("um", "u1", "foto", nama, 0, 1))
+            app.repo.simpan(isi("u2", hariIni.minusDays(3), "Makan malam di teras. Lampunya mati, jadi kami pakai lilin dan malah betah sampai malam."))
+            app.repo.simpan(isi("u3", hariIni, (cerita + " ").repeat(40), "Cerita panjang"))
+            app.repo.simpan(isi("u4", hariIni, "", "Belanja", Jenis.CEKLIS))
+            app.repo.aturButir("u4", listOf(Butir("b1", "u4", "susu", true, 0), Butir("b2", "u4", "telur", false, 1)))
+            app.repo.simpan(isi("u5", hariIni, "telepon ibu nanti malam", jenis = Jenis.BARU))
+        }
+        tunggu("setahun lalu"); potret("1-beranda")
+        layar.onNodeWithText("Hujan dan sandal putus").performClick(); tunggu("Lihat tulisan asli"); potret("2-detail")
+        layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
+        layar.onNodeWithText("Catat").performClick(); tunggu("Bantu aku ingat")
+        layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("jalan pagi ke sawah"); potret("3-catat")
+        layar.onNodeWithText("Bantu aku ingat").performClick(); tunggu("1 dari 3"); potret("4-pertanyaan")
+        layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("makan pecel")
+        layar.onNodeWithText("Lanjut").performClick(); tunggu("2 dari 3")
+        layar.onNodeWithText("Lewati").performClick(); layar.onNodeWithText("Lewati").performClick()
+        layar.onNodeWithText("Selesai").performClick(); tunggu("Belum dirapikan: 2")
+        assertTrue(runBlocking { app.repo.isiCadangan() }.isi.any { it.teks == "jalan pagi ke sawah\nmakan pecel" })
+        layar.onNodeWithText("Belum dirapikan", substring = true).performClick(); tunggu("Lewati dulu"); potret("5-rapikan")
+        layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
+        layar.onNodeWithContentDescription("Pengaturan").performClick(); tunggu("Pengingat harian"); potret("6-pengaturan")
+        layar.onNodeWithText("Buku PDF").performScrollTo().performClick(); tunggu("cerita akan masuk buku"); potret("7-buku")
+
+        val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, "wn-buku.pdf"); put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf") })!!
+        val semua = runBlocking { listOf("u1", "u2", "u3").map { app.repo.ambil(it)!! } }.sortedBy { it.isi.tanggal }
+        val halaman = app.contentResolver.openOutputStream(uri)!!.use { tulisBuku(semua, "Cerita Keluarga", "2025 sampai 2026", app.media.folder, it) }
+        app.contentResolver.openFileDescriptor(uri, "r")!!.use { PdfRenderer(it).use { r -> assertEquals(halaman, r.pageCount) } }
+        assertTrue("halaman: $halaman", halaman in 4..8)
+    }
+}

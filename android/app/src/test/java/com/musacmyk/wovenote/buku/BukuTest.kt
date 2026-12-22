@@ -1,6 +1,7 @@
 package com.musacmyk.wovenote.buku
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import com.musacmyk.wovenote.data.Isi
 import com.musacmyk.wovenote.data.IsiLengkap
@@ -14,7 +15,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
 
@@ -38,7 +38,7 @@ class BukuTest {
         assertEquals(listOf("a", "c"), untukBuku(semua, LocalDate.parse("2026-01-01"), LocalDate.parse("2026-12-31")).map { it.isi.id })
     }
 
-    @Test fun buku_menjadi_pdf_utuh() {
+    @Test fun buku_tersusun_ke_halaman() {
         val nama = "11111111-1111-1111-1111-111111111111.jpg"
         val gambar = Bitmap.createBitmap(1600, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(90, 140, 120)) }
         File(tmp.root, nama).outputStream().use { gambar.compress(Bitmap.CompressFormat.JPEG, 80, it) }
@@ -46,11 +46,13 @@ class BukuTest {
         val cerita = listOf(
             isi("1", "2026-01-12", "td sore ujan", judul = "Hujan dan sandal putus", cerita = "Sore tadi hujan turun dan kami berteduh di sebuah warung. Sandalku putus, dan istriku tertawa karenanya.", media = listOf(Media("m", "1", "foto", nama, 0, 1), Media("n", "1", "foto", "hilang.jpg", 1, 1))),
             isi("2", "2026-06-30", panjang), isi("3", "2026-12-23", "Makan malam bersama di teras rumah."))
-        val keluar = ByteArrayOutputStream()
-        val halaman = tulisBuku(cerita, "Cerita Keluarga", "2026", tmp.root, keluar)
-        val data = keluar.toByteArray()
+        val gambarHalaman = mutableListOf<Bitmap>()
+        val kertas = object : Kertas {
+            override fun halaman(nomor: Int, lebar: Int, tinggi: Int): Canvas = Canvas(Bitmap.createBitmap(lebar, tinggi, Bitmap.Config.ARGB_8888).also { it.eraseColor(Color.WHITE); gambarHalaman += it })
+            override fun selesaiHalaman() = Unit
+        }
+        val halaman = susunBuku(cerita, "Cerita Keluarga", "2026", tmp.root, kertas)
+        assertEquals(gambarHalaman.size, halaman)
         assertTrue("halaman: $halaman", halaman in 5..9)
-        assertEquals("%PDF", String(data, 0, 4))
-        println("PDF_MULAI" + java.util.Base64.getEncoder().encodeToString(data) + "PDF_SELESAI")
     }
 }

@@ -50,27 +50,46 @@ fun untukBuku(semua: List<IsiLengkap>, dari: LocalDate, sampai: LocalDate): List
         (it.isi.teks.isNotBlank() || !it.isi.cerita.isNullOrBlank() || it.media.any { m -> m.jenis == "foto" })
 }.sortedWith(compareBy({ it.isi.tanggal }, { it.isi.dibuat }))
 
+/** Tempat menggambar halaman; dipisah supaya tata letaknya bisa diuji tanpa pembuat PDF Android. */
+interface Kertas {
+    fun halaman(nomor: Int, lebar: Int, tinggi: Int): Canvas
+    fun selesaiHalaman()
+}
+
+private class KertasPdf(private val dokumen: PdfDocument) : Kertas {
+    private var kini: PdfDocument.Page? = null
+    override fun halaman(nomor: Int, lebar: Int, tinggi: Int): Canvas = dokumen.startPage(PdfDocument.PageInfo.Builder(lebar, tinggi, nomor).create()).also { kini = it }.canvas
+    override fun selesaiHalaman() {
+        kini?.let(dokumen::finishPage)
+        kini = null
+    }
+}
+
 /** Mengembalikan jumlah halaman. */
 fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, keluar: OutputStream): Int {
-    val buku = Penulis(PdfDocument())
+    val dokumen = PdfDocument()
+    val kertas = KertasPdf(dokumen)
     try {
-        buku.sampul(judul, rentang)
-        for ((n, i) in cerita.withIndex()) {
-            val foto = i.media.filter { it.jenis == "foto" }.map { File(folder, it.berkas) }
-            buku.mulaiCerita(n == 0)
-            buku.teks(tanggalBuku(LocalDate.ofEpochDay(i.isi.tanggal)), huruf(9f, ABU), 4)
-            if (i.isi.judul.isNotBlank()) buku.teks(i.isi.judul.trim(), huruf(17f, HITAM, Typeface.BOLD), 10)
-            buku.teks((i.isi.cerita?.takeIf { it.isNotBlank() } ?: i.isi.teks).trim(), huruf(11f, HITAM), 12)
-            foto.forEach { f -> bacaFoto(f)?.let { buku.foto(it); it.recycle() } }
-        }
-        buku.selesai()
-        buku.dokumen.writeTo(keluar)
-        return buku.halaman
+        return susunBuku(cerita, judul, rentang, folder, kertas).also { dokumen.writeTo(keluar) }
     } finally {
         // close() menolak halaman yang masih terbuka dan akan menutupi kesalahan aslinya.
-        runCatching { buku.selesai() }
-        buku.dokumen.close()
+        runCatching { kertas.selesaiHalaman() }
+        dokumen.close()
     }
+}
+
+fun susunBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, kertas: Kertas): Int {
+    val buku = Penulis(kertas)
+    buku.sampul(judul, rentang)
+    for ((n, i) in cerita.withIndex()) {
+        buku.mulaiCerita(n == 0)
+        buku.teks(tanggalBuku(LocalDate.ofEpochDay(i.isi.tanggal)), huruf(9f, ABU), 4)
+        if (i.isi.judul.isNotBlank()) buku.teks(i.isi.judul.trim(), huruf(17f, HITAM, Typeface.BOLD), 10)
+        buku.teks((i.isi.cerita?.takeIf { it.isNotBlank() } ?: i.isi.teks).trim(), huruf(11f, HITAM), 12)
+        i.media.filter { it.jenis == "foto" }.forEach { m -> bacaFoto(File(folder, m.berkas))?.let { buku.foto(it); it.recycle() } }
+    }
+    buku.selesai()
+    return buku.halaman
 }
 
 private fun huruf(ukuran: Float, warna: Int, gaya: Int = Typeface.NORMAL) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -79,24 +98,24 @@ private fun huruf(ukuran: Float, warna: Int, gaya: Int = Typeface.NORMAL) = Text
     typeface = Typeface.create(Typeface.SERIF, gaya)
 }
 
-private class Penulis(val dokumen: PdfDocument) {
+private class Penulis(private val kertas: Kertas) {
     var halaman = 0
         private set
-    private var kini: PdfDocument.Page? = null
+    private var kini: Canvas? = null
     private var y = TEPI
-    private val kanvas: Canvas get() = kini!!.canvas
+    private val kanvas: Canvas get() = kini!!
 
     private fun halamanBaru() {
         tutup()
         halaman++
-        kini = dokumen.startPage(PdfDocument.PageInfo.Builder(LEBAR, TINGGI, halaman).create())
+        kini = kertas.halaman(halaman, LEBAR, TINGGI)
         y = TEPI
     }
 
     private fun tutup() {
         val h = kini ?: return
-        if (halaman > 1) h.canvas.drawText("$halaman", LEBAR / 2f, TINGGI - 28f, huruf(8.5f, ABU).apply { textAlign = Paint.Align.CENTER })
-        dokumen.finishPage(h)
+        if (halaman > 1) h.drawText("$halaman", LEBAR / 2f, TINGGI - 28f, huruf(8.5f, ABU).apply { textAlign = Paint.Align.CENTER })
+        kertas.selesaiHalaman()
         kini = null
     }
 
