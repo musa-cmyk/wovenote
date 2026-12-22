@@ -67,6 +67,8 @@ fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: 
         buku.dokumen.writeTo(keluar)
         return buku.halaman
     } finally {
+        // close() menolak halaman yang masih terbuka dan akan menutupi kesalahan aslinya.
+        runCatching { buku.selesai() }
         buku.dokumen.close()
     }
 }
