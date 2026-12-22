@@ -17,22 +17,25 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="56dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tombol_ketik"
             style="@style/TombolWidget"
+            android:drawableTop="@drawable/ikon_ketik"
             android:text="@string/widget_ketik" />
 
         <TextView
             android:id="@+id/tombol_suara"
             style="@style/TombolWidget"
+            android:drawableTop="@drawable/ikon_mikrofon"
             android:text="@string/widget_suara" />
 
         <TextView
             android:id="@+id/tombol_foto"
             style="@style/TombolWidget"
+            android:drawableTop="@drawable/ikon_foto"
             android:text="@string/widget_foto" />
     </LinearLayout>
 </LinearLayout>

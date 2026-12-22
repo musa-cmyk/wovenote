@@ -1,5 +1,6 @@
 package com.musacmyk.wovenote.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,19 +15,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,10 +46,10 @@ import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.Butir
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
-import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 val NAMA_JENIS = mapOf(Jenis.CERITA to "Cerita", Jenis.CATATAN to "Catatan", Jenis.CEKLIS to "Ceklis")
 
@@ -88,8 +88,8 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
             }
             i.media.filter { it.jenis == "suara" }.forEach { PemutarSuara(File(app.media.folder, it.berkas)) }
             HorizontalDivider()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NAMA_JENIS.forEach { (jenis, nama) -> FilterChip(i.isi.jenis == jenis, { app.scope.launch { app.repo.ubahJenis(id, jenis) } }, { Text(nama) }) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NAMA_JENIS.forEach { (jenis, nama) -> ChipIkon(nama, ikonJenis(jenis), i.isi.jenis == jenis) { app.scope.launch { app.repo.ubahJenis(id, jenis) } } }
             }
             PilihLabel(label, i.label.map { it.id }.toSet(), Modifier.padding(bottom = 32.dp)) { app.scope.launch { app.repo.aturLabel(id, it) } }
         }
@@ -116,6 +116,6 @@ private fun DaftarButir(i: IsiLengkap, onHapus: (Butir) -> Unit, onUbah: (List<B
         }
         OutlinedTextField(baru, { baru = it }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, placeholder = { Text("Tambah isi") },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { tambah() }),
-            trailingIcon = { TextButton(::tambah) { Text("Tambah") } })
+            trailingIcon = { TombolTeks("Tambah", Icons.Filled.Add, onKlik = ::tambah) })
     }
 }

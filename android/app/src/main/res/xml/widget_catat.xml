@@ -3,9 +3,9 @@
     android:description="@string/widget_keterangan"
     android:initialLayout="@layout/widget_catat"
     android:minWidth="180dp"
-    android:minHeight="70dp"
+    android:minHeight="90dp"
     android:minResizeWidth="180dp"
-    android:minResizeHeight="70dp"
+    android:minResizeHeight="90dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

@@ -18,15 +18,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -41,6 +48,7 @@ import com.musacmyk.wovenote.ui.BerandaUi
 import com.musacmyk.wovenote.ui.CariUi
 import com.musacmyk.wovenote.ui.CatatUi
 import com.musacmyk.wovenote.ui.DetailUi
+import com.musacmyk.wovenote.ui.IkonTeks
 import com.musacmyk.wovenote.ui.Layar
 import com.musacmyk.wovenote.ui.Navigasi
 import com.musacmyk.wovenote.ui.PengaturanUi
@@ -48,6 +56,7 @@ import com.musacmyk.wovenote.ui.Pesan
 import com.musacmyk.wovenote.ui.RapikanUi
 import com.musacmyk.wovenote.ui.SampahUi
 import com.musacmyk.wovenote.ui.WovenoteTheme
+import com.musacmyk.wovenote.ui.ikon
 import com.musacmyk.wovenote.widget.mulaiDari
 
 /** FragmentActivity dibutuhkan BiometricPrompt. */
@@ -176,7 +185,11 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
-                SnackbarHost(kabar, Modifier.align(Alignment.BottomCenter))
+                SnackbarHost(kabar, Modifier.align(Alignment.BottomCenter)) { data ->
+                    Snackbar(Modifier.padding(12.dp), action = data.visuals.actionLabel?.let { aksi ->
+                        { TextButton(data::performAction, colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor)) { IkonTeks(ikon(R.drawable.ikon_urungkan), aksi) } }
+                    }) { Text(data.visuals.message) }
+                }
             }
         }
     }
@@ -186,7 +199,7 @@ class MainActivity : FragmentActivity() {
         LaunchedEffect(Unit) { bukaKunci() }
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             Text("Wovenote", style = MaterialTheme.typography.headlineLarge)
-            Button(::bukaKunci) { Text("Buka kunci") }
+            Button(::bukaKunci) { IkonTeks(Icons.Filled.Lock, "Buka kunci") }
         }
     }
 }

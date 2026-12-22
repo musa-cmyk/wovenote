@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -32,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDatePickerState
@@ -58,12 +60,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.musacmyk.wovenote.IzinSuara
+import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.MS_SEHARI
 import com.musacmyk.wovenote.data.Media
-import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private const val MAKS_FOTO = 10
 
@@ -122,7 +125,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
     )
     Column(Modifier.fillMaxSize().imePadding()) {
-        BilahAtas(if (vm.baru) "Catat" else "Ubah", onSelesai) { TextButton(onSelesai) { Text("Selesai") } }
+        BilahAtas(if (vm.baru) "Catat" else "Ubah", onSelesai) { TombolTeks("Selesai", Icons.Filled.Check, onKlik = onSelesai) }
         if (!vm.baru) TextField(s.judul, vm::ubahJudul, Modifier.fillMaxWidth().padding(horizontal = 4.dp), enabled = s.siap, singleLine = true, textStyle = MaterialTheme.typography.titleLarge, placeholder = { Text("Judul (boleh kosong)") }, colors = polos)
         TextField(s.teks, vm::ubahTeks, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp).focusRequester(fokus), enabled = s.siap, textStyle = MaterialTheme.typography.bodyLarge, placeholder = { Text("Ada apa hari ini? Beberapa kata saja cukup.") }, colors = polos)
         if (s.media.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -139,31 +142,31 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
         }
         val status = s.pesan ?: when { merekam -> "Merekam… %d:%02d (paling lama 3 menit)".format(detik / 60, detik % 60); s.mengubahSuara -> "Mengubah suara menjadi teks…"; s.tersimpan -> "Tersimpan di HP"; else -> "" }
         TeksRedup(status, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-        if (merekam) Button({ app.perekam.berhenti() }, Modifier.fillMaxWidth().padding(20.dp, 8.dp)) { Text("Selesai merekam") }
+        if (merekam) Button({ app.perekam.berhenti() }, Modifier.fillMaxWidth().padding(20.dp, 8.dp)) { IkonTeks(ikon(R.drawable.ikon_henti), "Selesai merekam") }
         else Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton({ vm.pesanDibaca(); bukaFoto() }, enabled = s.siap) { Text("Foto") }
-            TextButton({ vm.pesanDibaca(); mintaRekam() }, enabled = s.siap && !s.mengubahSuara) { Text("Suara") }
-            TextButton({ pilihTanggal = true }, enabled = s.siap) { Text(tanggalLengkap(s.tanggal)) }
+            TombolTeks("Foto", ikon(R.drawable.ikon_foto), enabled = s.siap) { vm.pesanDibaca(); bukaFoto() }
+            TombolTeks("Suara", ikon(R.drawable.ikon_mikrofon), enabled = s.siap && !s.mengubahSuara) { vm.pesanDibaca(); mintaRekam() }
+            TombolTeks(tanggalPendek(s.tanggal), Icons.Filled.DateRange, enabled = s.siap) { pilihTanggal = true }
         }
     }
     s.tanyaIzin?.let { mediaId ->
         fun jawab(izin: IzinSuara) { app.pengaturan.izinSuara = izin; vm.selesaiRekam(mediaId, 1, izin == IzinSuara.YA) }
-        AlertDialog({ vm.selesaiRekam(mediaId, 1, false) }, { TextButton({ jawab(IzinSuara.YA) }) { Text("Ubah ke teks") } },
-            dismissButton = { TextButton({ jawab(IzinSuara.TIDAK) }) { Text("Simpan suara saja") } },
+        AlertDialog({ vm.selesaiRekam(mediaId, 1, false) }, { TombolTeks("Ubah ke teks", ikon(R.drawable.ikon_catatan)) { jawab(IzinSuara.YA) } },
+            dismissButton = { TombolTeks("Simpan suara saja", ikon(R.drawable.ikon_mikrofon)) { jawab(IzinSuara.TIDAK) } },
             title = { Text("Ubah suara menjadi teks?") },
             text = { Text("Untuk mengubah suara menjadi teks, rekaman ini bisa dikirim ke layanan suara bawaan HP-mu (biasanya Google). Lanjutkan? Pilihan ini bisa diganti di Pengaturan.") })
     }
     hapus?.let { m ->
         val nama = if (m.jenis == "foto") "foto" else "rekaman suara"
-        AlertDialog({ hapus = null }, { TextButton({ vm.hapusMedia(m.id); hapus = null }) { Text("Hapus") } },
-            dismissButton = { TextButton({ hapus = null }) { Text("Batal") } },
+        AlertDialog({ hapus = null }, { TombolTeks("Hapus", Icons.Filled.Delete) { vm.hapusMedia(m.id); hapus = null } },
+            dismissButton = { TombolTeks("Batal", Icons.Filled.Close) { hapus = null } },
             title = { Text("Hapus $nama ini?") }, text = { Text("Yang dihapus dari sini langsung hilang dan tidak masuk Sampah.") })
     }
     if (pilihTanggal) {
         val kalender = rememberDatePickerState(s.tanggal.toEpochDay() * MS_SEHARI)
         DatePickerDialog({ pilihTanggal = false }, {
-            TextButton({ kalender.selectedDateMillis?.let { vm.ubahTanggal(LocalDate.ofEpochDay(Math.floorDiv(it, MS_SEHARI))) }; pilihTanggal = false }) { Text("Pilih") }
-        }, dismissButton = { TextButton({ pilihTanggal = false }) { Text("Batal") } }) { DatePicker(kalender) }
+            TombolTeks("Pilih", Icons.Filled.Check) { kalender.selectedDateMillis?.let { vm.ubahTanggal(LocalDate.ofEpochDay(Math.floorDiv(it, MS_SEHARI))) }; pilihTanggal = false }
+        }, dismissButton = { TombolTeks("Batal", Icons.Filled.Close) { pilihTanggal = false } }) { DatePicker(kalender) }
     }
 }
 

@@ -11,6 +11,7 @@ import java.util.Locale
 private val INDONESIA = Locale("id", "ID")
 private val BULAN = DateTimeFormatter.ofPattern("MMMM yyyy", INDONESIA)
 private val LENGKAP = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", INDONESIA)
+private val PENDEK = DateTimeFormatter.ofPattern("d MMM yyyy", INDONESIA)
 private val SPASI = Regex("\\s+")
 private const val KATA_JUDUL = 6
 
@@ -28,6 +29,8 @@ fun kelompokBulan(daftar: List<IsiLengkap>): List<Pair<String, List<IsiLengkap>>
     daftar.groupBy { LocalDate.ofEpochDay(it.isi.tanggal).format(BULAN) }.toList()
 
 fun tanggalLengkap(t: LocalDate): String = if (t == LocalDate.now()) "Hari ini" else t.format(LENGKAP)
+
+fun tanggalPendek(t: LocalDate): String = if (t == LocalDate.now()) "Hari ini" else t.format(PENDEK)
 
 fun sisaHari(dihapus: Long, sekarang: Long): Int = (HARI_SAMPAH - (sekarang - dihapus) / MS_SEHARI).toInt().coerceAtLeast(0)
 

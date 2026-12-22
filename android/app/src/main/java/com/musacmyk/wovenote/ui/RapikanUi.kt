@@ -2,6 +2,7 @@ package com.musacmyk.wovenote.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,20 +12,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import java.io.File
 import java.time.LocalDate
@@ -57,10 +60,15 @@ fun RapikanUi(app: WovenoteApp, nav: Navigasi) {
                     Button({
                         vm.pilih(i.isi.id, jenis, dipilih)
                         nav.pesan = Pesan("Masuk ke $nama", "Urungkan") { vm.urungkan() }
-                    }, Modifier.weight(1f)) { Text(nama, maxLines = 1) }
+                    }, Modifier.weight(1f), contentPadding = PaddingValues(4.dp, 10.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(ikonJenis(jenis), null, Modifier.size(22.dp))
+                            Text(nama, maxLines = 1)
+                        }
+                    }
                 }
             }
-            TextButton({ vm.lewati(i.isi.id) }, Modifier.fillMaxWidth()) { Text("Lewati dulu") }
+            TombolTeks("Lewati dulu", ikon(R.drawable.ikon_lewati), Modifier.fillMaxWidth()) { vm.lewati(i.isi.id) }
         }
     }
 }
