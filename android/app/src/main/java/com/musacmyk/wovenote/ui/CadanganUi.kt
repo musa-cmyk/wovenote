@@ -40,7 +40,10 @@ fun CadanganUi(app: WovenoteApp, nav: Navigasi) {
     val s by app.cadangan.status.collectAsStateWithLifecycle()
     var memulihkan by remember { mutableStateOf(false) }
     fun cadangkan() {
-        app.scope.launch { nav.pesan = Pesan(if (app.cadangan.jalankan(paksa = true)) "Cadangan sudah ditulis." else "Cadangan belum berhasil.") }
+        app.scope.launch {
+            val berhasil = app.cadangan.jalankan(paksa = true)
+            nav.pesan = Pesan(when { !berhasil -> "Cadangan belum berhasil."; app.cadangan.status.value.terakhir == 0L -> "Belum ada catatan untuk dicadangkan."; else -> "Cadangan sudah ditulis." })
+        }
     }
     val pilihMedia = rememberLauncherForActivityResult(CreateDocument(Bagian.MEDIA.mime)) { uri ->
         uri?.let { app.cadangan.pilih(Bagian.MEDIA, it) }
