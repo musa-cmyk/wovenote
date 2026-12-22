@@ -39,7 +39,7 @@ class RapikanTest {
 
     @After fun tutup() { scope.cancel(); db.close() }
 
-    private suspend fun tunggu(jumlah: Int) = withTimeout(5_000) { vm.antrean.first { it.size == jumlah } }
+    private suspend fun tunggu(jumlah: Int) = withTimeout(5_000) { vm.antrean.first { it?.size == jumlah } }
 
     @Test fun pilih_memindahkan_dari_antrean() = runBlocking {
         vm.pilih("a", Jenis.CERITA, setOf("k")).join()

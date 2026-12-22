@@ -1,0 +1,97 @@
+package com.musacmyk.wovenote.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.musacmyk.wovenote.WovenoteApp
+import com.musacmyk.wovenote.data.IsiLengkap
+import com.musacmyk.wovenote.data.Jenis
+
+@Composable
+fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var labelId by rememberSaveable { mutableStateOf<String?>(null) }
+    val label by remember { app.repo.semuaLabel() }.collectAsStateWithLifecycle(emptyList())
+    val saring = labelId?.takeIf { id -> tab == 1 && label.any { it.id == id } }
+    val baru by remember { app.repo.daftar(setOf(Jenis.BARU)) }.collectAsStateWithLifecycle(emptyList())
+    val daftar by remember(tab, saring) {
+        app.repo.daftar(if (tab == 0) setOf(Jenis.CERITA) else setOf(Jenis.CATATAN, Jenis.CEKLIS), saring)
+    }.collectAsStateWithLifecycle(null as List<IsiLengkap>?)
+    Column(Modifier.fillMaxSize()) {
+        BilahAtas("Wovenote", null) {
+            IconButton({ nav.buka(Layar.Cari) }) { Icon(Icons.Filled.Search, "Cari") }
+            IconButton({ nav.buka(Layar.Pengaturan) }) { Icon(Icons.Filled.Settings, "Pengaturan") }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            if (baru.isNotEmpty()) {
+                item("baru-judul") {
+                    Surface(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).clickable { nav.buka(Layar.Rapikan) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Belum dirapikan: ${baru.size}", style = MaterialTheme.typography.titleMedium)
+                            Text("Ketuk kalau sedang senggang. Tidak dirapikan pun tetap tersimpan.", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                items(baru.take(3), { "baru-" + it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
+            }
+            item("tab") {
+                TabRow(tab, Modifier.padding(top = 8.dp), containerColor = MaterialTheme.colorScheme.background) {
+                    listOf("Cerita", "Catatan").forEachIndexed { i, nama -> Tab(tab == i, { tab = i }, text = { Text(nama) }) }
+                }
+            }
+            if (tab == 1 && label.isNotEmpty()) item("saring") {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    label.forEach { l -> FilterChip(saring == l.id, { labelId = if (saring == l.id) null else l.id }, { Text(l.nama) }) }
+                }
+            }
+            val isi = daftar
+            when {
+                isi == null -> Unit
+                isi.isEmpty() -> item("kosong") {
+                    TeksRedup(when { tab == 0 -> "Belum ada cerita. Mulai dari hal kecil hari ini."; saring != null -> "Belum ada catatan dengan label ini."; else -> "Belum ada catatan." }, Modifier.padding(horizontal = 20.dp, vertical = 32.dp))
+                }
+                tab == 0 -> kelompokBulan(isi).forEach { (bulan, anggota) ->
+                    item("bulan-$bulan") { Text(bulan, Modifier.padding(start = 20.dp, top = 24.dp, bottom = 4.dp), style = MaterialTheme.typography.titleLarge) }
+                    items(anggota, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
+                }
+                else -> items(isi, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
+            }
+        }
+        Button({ nav.buka(Layar.Catat(app.catatVm(null), Mulai.KETIK, false)) }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).height(60.dp)) {
+            Icon(Icons.Filled.Add, null, Modifier.padding(end = 8.dp))
+            Text("Catat", style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}

@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Wovenote</string>
+    <string name="widget_ketik">Ketik</string>
+    <string name="widget_suara">Suara</string>
+    <string name="widget_foto">Foto</string>
+    <string name="widget_keterangan">Mencatat langsung dari layar depan</string>
 </resources>
