@@ -64,6 +64,12 @@ jobs:
           path: android/app/build/reports/tests
           if-no-files-found: ignore
 
+      - name: Skema basis data
+        uses: actions/upload-artifact@v4
+        with:
+          name: skema
+          path: android/app/schemas
+
       - uses: actions/upload-artifact@v4
         with:
           name: android

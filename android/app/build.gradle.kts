@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 android {
@@ -56,8 +57,9 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
+// Skema tiap versi basis data disimpan di repo untuk menguji perpindahan versi nanti.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
