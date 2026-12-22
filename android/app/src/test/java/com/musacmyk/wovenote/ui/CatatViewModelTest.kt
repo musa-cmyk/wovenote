@@ -33,6 +33,7 @@ import java.time.LocalDate
 class CatatViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var db: Db
+    private var isiBaru = 0
     private var tundaTranskrip = 0L
     private var hasil: HasilTranskrip = HasilTranskrip.TidakDidukung
     private val transkrip = object : Transkrip {
@@ -47,7 +48,7 @@ class CatatViewModelTest {
 
     private fun TestScope.vm(id: String? = null): CatatViewModel {
         val io = StandardTestDispatcher(testScheduler)
-        return CatatViewModel(Repo(db, tmp.root, { 1L }, io), SimpanMedia(tmp.root), { LocalDate.of(2026, 12, 22) }, id, transkrip, this, io)
+        return CatatViewModel(Repo(db, tmp.root, { 1L }, io), SimpanMedia(tmp.root), { LocalDate.of(2026, 12, 22) }, id, transkrip, this, io) { isiBaru++ }
     }
 
     private fun foto(isi: String?) = SumberFoto("jpg") { isi?.byteInputStream() }
@@ -68,6 +69,13 @@ class CatatViewModelTest {
         repeat(5) { vm.ubahTeks("versi $it"); advanceTimeBy(600) }
         advanceUntilIdle()
         assertEquals("versi 4", semua().single().isi.teks)
+    }
+
+    @Test fun isi_baru_dihitung_sekali() = runTest {
+        val vm = vm(); vm.ubahTeks("a"); advanceUntilIdle(); vm.ubahTeks("ab"); advanceUntilIdle()
+        assertEquals(1, isiBaru)
+        vm(semua().single().isi.id).also { runCurrent() }.ubahTeks("abc"); advanceUntilIdle()
+        assertEquals(1, isiBaru)
     }
 
     @Test fun kosong_tidak_disimpan() = runTest {
