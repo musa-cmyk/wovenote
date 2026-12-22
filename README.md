@@ -2,12 +2,12 @@
 
 Aplikasi Android untuk mencatat momen keluarga dan catatan sehari-hari dalam hitungan detik, lalu merapikannya saat senggang.
 
-**Status:** tahap awal, belum siap dipakai sehari-hari. Belum ada cadangan ke Google Drive.
+**Status:** versi uji Tahap 1. Bisa mencatat teks, foto, dan suara; merapikan menjadi Cerita, Catatan, atau Ceklis; label, pencarian, widget, Sampah, dan kunci aplikasi. Belum ada cadangan ke Google Drive. Daftar uji: [docs/uji-tahap-1.md](docs/uji-tahap-1.md).
 
 ## Privasi
 
 - Aplikasi terpasang dalam keadaan kosong. Kode dan APK tidak memuat API key atau data siapa pun.
-- Tahap ini tidak meminta izin internet; isi catatan tersimpan di HP.
+- Wovenote tidak meminta izin internet; isi catatan tersimpan di HP. Mengubah suara menjadi teks memakai layanan suara bawaan HP, yang bisa mengirim rekaman ke penyedianya (biasanya Google). Aplikasi meminta izin dulu sebelum itu terjadi.
 
 ## Build
 
