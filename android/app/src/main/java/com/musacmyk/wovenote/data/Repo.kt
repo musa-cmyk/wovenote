@@ -94,6 +94,8 @@ class Repo(private val db: Db, private val folderMedia: File, private val jam: (
     /** Memblokir; hanya untuk utas latar. */
     fun namaMediaLangsung(): List<String> = dao.semuaMedia().map { it.berkas }
 
+    suspend fun adaSejak(waktu: Long): Boolean = withContext(io) { dao.adaSejak(waktu) }
+
     suspend fun bersihkanSampah(): Int = withContext(io) {
         val daftar = dao.lewatBatas(jam() - HARI_SAMPAH * MS_SEHARI)
         for (id in daftar) {

@@ -14,6 +14,7 @@ sealed interface Layar {
     data object Pengaturan : Layar
     data object Cadangan : Layar
     data object PengaturanAi : Layar
+    data object Buku : Layar
     class Rapi(val vm: RapiViewModel) : Layar
     data class Detail(val id: String) : Layar
     /** [dariWidget] boleh tampil saat terkunci karena isinya baru dibuat di layar itu juga. */

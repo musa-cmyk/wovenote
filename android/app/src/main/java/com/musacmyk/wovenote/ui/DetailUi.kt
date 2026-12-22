@@ -48,6 +48,7 @@ import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.Butir
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.standar.Standar
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
@@ -95,7 +96,7 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
                 SelectionContainer { Text(i.isi.teks, style = MaterialTheme.typography.bodyLarge, color = if (i.isi.jenis == Jenis.CEKLIS || cerita != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground) }
             }
             if (i.isi.teks.isNotBlank() && i.isi.jenis != Jenis.CEKLIS) Row(Modifier.horizontalScroll(rememberScrollState())) {
-                TombolTeks(if (cerita == null) "Rapikan tulisan" else "Rapikan lagi", Icons.Filled.Star) { nav.buka(Layar.Rapi(RapiViewModel(app.repo, app.perapi, id, app.scope))) }
+                TombolTeks(if (cerita == null) "Rapikan tulisan" else "Rapikan lagi", Icons.Filled.Star) { nav.buka(Layar.Rapi(RapiViewModel(app.repo, app.perapi, id, app.scope) { Standar.recordSuccess(2) })) }
                 if (cerita != null) TombolTeks("Pakai yang asli", ikon(R.drawable.ikon_urungkan)) {
                     app.scope.launch { app.repo.aturCerita(id, null) }
                     nav.pesan = Pesan("Kembali ke tulisan asli", "Urungkan") { app.scope.launch { app.repo.aturCerita(id, cerita) } }

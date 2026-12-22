@@ -13,6 +13,16 @@ class Pengaturan(context: Context) {
         get() = prefs.getBoolean("kunci", false)
         set(v) = prefs.edit().putBoolean("kunci", v).apply()
 
+    /** Menit sejak tengah malam, atau null kalau pengingat mati. */
+    var pengingat: Int?
+        get() = prefs.getInt("pengingat", -1).takeIf { it >= 0 }
+        set(v) = prefs.edit().putInt("pengingat", v ?: -1).apply()
+
+    /** Pertanyaan yang terakhir ditampilkan, supaya tidak langsung berulang. */
+    var pertanyaanTerakhir: List<String>
+        get() = prefs.getString("pertanyaan", null)?.lines().orEmpty()
+        set(v) = prefs.edit().putString("pertanyaan", v.joinToString("\n")).apply()
+
     var modelAi: String
         get() = prefs.getString("model_ai", null) ?: MODEL_BAWAAN
         set(v) = prefs.edit().putString("model_ai", v).apply()

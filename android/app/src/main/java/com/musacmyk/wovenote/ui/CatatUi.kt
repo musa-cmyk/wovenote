@@ -28,16 +28,12 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -62,21 +58,20 @@ import coil.compose.AsyncImage
 import com.musacmyk.wovenote.IzinSuara
 import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
-import com.musacmyk.wovenote.data.MS_SEHARI
 import com.musacmyk.wovenote.data.Media
+import com.musacmyk.wovenote.ingat.tambahJawaban
 import java.io.File
-import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 private const val MAKS_FOTO = 10
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
     val vm = layar.vm
     val s by vm.state.collectAsStateWithLifecycle()
     val detik by app.perekam.detik.collectAsStateWithLifecycle()
     var merekam by remember(vm) { mutableStateOf(false) }
+    var bertanya by remember { mutableStateOf(false) }
     var pilihTanggal by remember { mutableStateOf(false) }
     var hapus by remember { mutableStateOf<Media?>(null) }
     val fokus = remember { FocusRequester() }
@@ -141,6 +136,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
                 }
             }
         }
+        if (vm.baru && !merekam) TombolTeks("Bantu aku ingat", ikon(R.drawable.ikon_tanya), Modifier.padding(horizontal = 8.dp)) { bertanya = true }
         val status = s.pesan ?: when { merekam -> "Merekam… %d:%02d (paling lama 3 menit)".format(detik / 60, detik % 60); s.mengubahSuara -> "Mengubah suara menjadi teks…"; s.tersimpan -> "Tersimpan di HP"; else -> "" }
         TeksRedup(status, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         if (merekam) Button({ app.perekam.berhenti() }, Modifier.fillMaxWidth().padding(20.dp, 8.dp)) { IkonTeks(ikon(R.drawable.ikon_henti), "Selesai merekam") }
@@ -163,12 +159,8 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
             dismissButton = { TombolTeks("Batal", Icons.Filled.Close) { hapus = null } },
             title = { Text("Hapus $nama ini?") }, text = { Text("Yang dihapus dari sini langsung hilang dan tidak masuk Sampah.") })
     }
-    if (pilihTanggal) {
-        val kalender = rememberDatePickerState(s.tanggal.toEpochDay() * MS_SEHARI)
-        DatePickerDialog({ pilihTanggal = false }, {
-            TombolTeks("Pilih", Icons.Filled.Check) { kalender.selectedDateMillis?.let { vm.ubahTanggal(LocalDate.ofEpochDay(Math.floorDiv(it, MS_SEHARI))) }; pilihTanggal = false }
-        }, dismissButton = { TombolTeks("Batal", Icons.Filled.Close) { pilihTanggal = false } }) { DatePicker(kalender) }
-    }
+    if (pilihTanggal) DialogTanggal(s.tanggal, { pilihTanggal = false }, vm::ubahTanggal)
+    if (bertanya) BantuIngat(app, { bertanya = false }) { vm.ubahTeks(tambahJawaban(vm.state.value.teks, it)) }
 }
 
 private fun sumberFoto(app: WovenoteApp, uri: Uri): SumberFoto {

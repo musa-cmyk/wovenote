@@ -1,7 +1,10 @@
 package com.musacmyk.wovenote.ui
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,10 +18,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -43,11 +49,15 @@ import com.musacmyk.wovenote.IzinSuara
 import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.Label
+import com.musacmyk.wovenote.ingat.Pengingat
+import com.musacmyk.wovenote.standar.Standar
+import com.musacmyk.wovenote.standar.StandarConfig
+import com.musacmyk.wovenote.standar.ui.SupportDialog
 import java.util.UUID
 import kotlinx.coroutines.launch
 
-const val ATRIBUSI = "Dibuat oleh musa-cmyk · Ruang Digital"
-const val REPO_URL = "https://github.com/musa-cmyk/wovenote"
+/** Pukul 20.30. */
+private const val JAM_BAWAAN = 20 * 60 + 30
 
 /** [onKunci] menyalakan/mematikan kunci dan mengembalikan keadaan yang benar-benar berlaku. */
 @Composable
@@ -55,6 +65,15 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
     val context = LocalContext.current
     var kunci by remember { mutableStateOf(app.pengaturan.kunci) }
     var kirimSuara by remember { mutableStateOf(app.pengaturan.izinSuara == IzinSuara.YA) }
+    var pengingat by remember { mutableStateOf(app.pengaturan.pengingat) }
+    var pilihJam by remember { mutableStateOf(false) }
+    var dukung by remember { mutableStateOf(false) }
+    fun aturPengingat(menit: Int?) {
+        pengingat = menit
+        app.pengaturan.pengingat = menit
+        Pengingat.atur(app, menit)
+    }
+    val izinKabar = rememberLauncherForActivityResult(RequestPermission()) { if (it) aturPengingat(JAM_BAWAAN) else nav.pesan = Pesan("Izinkan notifikasi Wovenote di pengaturan HP dulu.") }
     val label by remember { app.repo.semuaLabel() }.collectAsStateWithLifecycle(emptyList())
     var disunting by remember { mutableStateOf<Label?>(null) }
     var dihapus by remember { mutableStateOf<Label?>(null) }
@@ -68,6 +87,10 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
                 kirimSuara = it
                 app.pengaturan.izinSuara = if (it) IzinSuara.YA else IzinSuara.TIDAK
             }
+            Saklar(Icons.Filled.Notifications, "Pengingat harian", "Paling banyak sekali sehari, dan tidak muncul kalau hari itu kamu sudah mencatat. Waktunya bisa meleset beberapa menit.", pengingat != null) {
+                if (!it) aturPengingat(null) else if (Pengingat.bolehTampil(context)) aturPengingat(JAM_BAWAAN) else izinKabar.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            pengingat?.let { TombolTeks("Ingatkan pukul %02d.%02d".format(it / 60, it % 60), Icons.Filled.DateRange) { pilihJam = true } }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text("Label", style = MaterialTheme.typography.titleMedium)
             label.forEach { l ->
@@ -80,17 +103,21 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
             }
             TombolTeks("Tambah label", Icons.Filled.Add) { disunting = Label(UUID.randomUUID().toString(), "") }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            TombolTeks("Buku PDF", ikon(R.drawable.ikon_cerita)) { nav.buka(Layar.Buku) }
             TombolTeks("AI perapi tulisan", Icons.Filled.Star) { nav.buka(Layar.PengaturanAi) }
             TombolTeks("Cadangan dan pemulihan", ikon(R.drawable.ikon_awan)) { nav.buka(Layar.Cadangan) }
             TombolTeks("Buka Sampah", Icons.Filled.Delete) { nav.buka(Layar.Sampah) }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text("Tentang", style = MaterialTheme.typography.titleMedium)
-            TeksRedup("Wovenote $versi\n$ATRIBUSI\nVersi uji.", Modifier.padding(vertical = 4.dp))
-            TombolTeks("Kode sumber di GitHub", ikon(R.drawable.ikon_kode)) { buka(REPO_URL) }
-            TombolTeks("Lisensi GPL-3.0", ikon(R.drawable.ikon_catatan)) { buka("$REPO_URL/blob/main/LICENSE") }
-            TombolTeks("Ketentuan tambahan (NOTICE)", Icons.Filled.Info) { buka("$REPO_URL/blob/main/NOTICE") }
+            TeksRedup("Wovenote $versi\n${StandarConfig.ATTRIBUTION}\nGratis, tanpa iklan, open source. Dibagikan tanpa jaminan apa pun.", Modifier.padding(vertical = 4.dp))
+            TombolTeks("Dukung Pengembang", Icons.Filled.Favorite) { dukung = true }
+            TombolTeks("Kode sumber di GitHub", ikon(R.drawable.ikon_kode)) { buka(StandarConfig.REPO_URL) }
+            TombolTeks("Lisensi GPL-3.0", ikon(R.drawable.ikon_catatan)) { buka(StandarConfig.LICENSE_URL) }
+            TombolTeks("Ketentuan tambahan (NOTICE)", Icons.Filled.Info) { buka(StandarConfig.NOTICE_URL) }
         }
     }
+    if (dukung) SupportDialog(Standar.state.value.donation) { dukung = false }
+    if (pilihJam) DialogJam(pengingat ?: JAM_BAWAAN, { pilihJam = false }) { aturPengingat(it) }
     disunting?.let { l ->
         var nama by remember(l.id) { mutableStateOf(l.nama) }
         var ditolak by remember(l.id) { mutableStateOf(false) }

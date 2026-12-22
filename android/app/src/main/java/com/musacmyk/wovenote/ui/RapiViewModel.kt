@@ -23,7 +23,7 @@ data class RapiState(
 )
 
 /** Hasil AI baru disimpan setelah pengguna memilih Pakai, dan selalu terpisah dari tulisan asli. */
-class RapiViewModel(private val repo: Repo, private val perapi: Perapi, private val id: String, private val scope: CoroutineScope) {
+class RapiViewModel(private val repo: Repo, private val perapi: Perapi, private val id: String, private val scope: CoroutineScope, private val saatDipakai: () -> Unit = {}) {
     private val _state = MutableStateFlow(RapiState())
     val state: StateFlow<RapiState> = _state
 
@@ -57,6 +57,7 @@ class RapiViewModel(private val repo: Repo, private val perapi: Perapi, private 
         val hasil = _state.value.hasil?.takeIf { it.isNotBlank() } ?: return
         scope.launch {
             repo.aturCerita(id, hasil.trim())
+            saatDipakai()
             _state.update { it.copy(selesai = true) }
         }
     }

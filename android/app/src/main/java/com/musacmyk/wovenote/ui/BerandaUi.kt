@@ -41,6 +41,15 @@ import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.ingat.kenangan
+import com.musacmyk.wovenote.standar.Standar
+import com.musacmyk.wovenote.standar.StandarConfig
+import com.musacmyk.wovenote.standar.ui.ImportantDialog
+import com.musacmyk.wovenote.standar.ui.NotifBell
+import com.musacmyk.wovenote.standar.ui.NotifPanel
+import com.musacmyk.wovenote.standar.ui.NudgeDialog
+import com.musacmyk.wovenote.standar.ui.SupportDialog
+import java.time.LocalDate
 
 @Composable
 fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
@@ -53,8 +62,13 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
         app.repo.daftar(if (tab == 0) setOf(Jenis.CERITA) else setOf(Jenis.CATATAN, Jenis.CEKLIS), saring)
     }.collectAsStateWithLifecycle(null as List<IsiLengkap>?)
     val cadangan by app.cadangan.status.collectAsStateWithLifecycle()
+    val standar by Standar.state.collectAsStateWithLifecycle()
+    var lonceng by remember { mutableStateOf(false) }
+    var dukung by remember { mutableStateOf(false) }
+    val kenangan = remember(daftar, tab) { if (tab == 0) kenangan(daftar.orEmpty(), LocalDate.now()) else emptyList() }
     Column(Modifier.fillMaxSize()) {
         BilahAtas("Wovenote", null) {
+            NotifBell(standar.unread) { lonceng = true }
             IconButton({ nav.buka(Layar.Cari) }) { Icon(Icons.Filled.Search, "Cari") }
             IconButton({ nav.buka(Layar.Pengaturan) }) { Icon(Icons.Filled.Settings, "Pengaturan") }
         }
@@ -93,9 +107,20 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
                 isi.isEmpty() -> item("kosong") {
                     TeksRedup(when { tab == 0 -> "Belum ada cerita. Mulai dari hal kecil hari ini."; saring != null -> "Belum ada catatan dengan label ini."; else -> "Belum ada catatan." }, Modifier.padding(horizontal = 20.dp, vertical = 32.dp))
                 }
-                tab == 0 -> kelompokBulan(isi).forEach { (bulan, anggota) ->
+                tab == 0 -> {
+                    items(kenangan, { "kenangan-" + it.second.isi.id }) { (tahun, i) ->
+                        Surface(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Column(Modifier.padding(top = 12.dp)) {
+                                Text(if (tahun == 1) "Hari ini, setahun lalu" else "Hari ini, $tahun tahun lalu", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.titleMedium)
+                                BarisIsi(i, app.media.folder) { nav.buka(Layar.Detail(i.isi.id)) }
+                            }
+                        }
+                    }
+                    kelompokBulan(isi).forEach { (bulan, anggota) ->
                     item("bulan-$bulan") { Text(bulan, Modifier.padding(start = 20.dp, top = 24.dp, bottom = 4.dp), style = MaterialTheme.typography.titleLarge) }
                     items(anggota, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
+                    }
+                    item("buku") { TombolTeks("Jadikan buku PDF", ikon(R.drawable.ikon_cerita), Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) { nav.buka(Layar.Buku) } }
                 }
                 else -> items(isi, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
             }
@@ -104,5 +129,13 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
             Icon(Icons.Filled.Add, null, Modifier.padding(end = 8.dp))
             Text("Catat", style = MaterialTheme.typography.titleMedium)
         }
+        Text(StandarConfig.BYLINE, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    val penting = standar.important
+    when {
+        dukung -> SupportDialog(standar.donation) { dukung = false }
+        lonceng -> NotifPanel(standar) { lonceng = false }
+        penting != null -> ImportantDialog(penting)
+        standar.showNudge -> NudgeDialog { dukung = true }
     }
 }

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "announcements": [
+    {
+      "id": "2026-12-23-selamat-datang",
+      "type": "info",
+      "title": "Selamat datang di Wovenote 👋",
+      "body": "Ketuk Catat, tulis beberapa kata, lalu tutup. Merapikannya bisa nanti saat senggang. Supaya kenanganmu aman, atur dulu cadangan di Pengaturan. Info dan versi baru akan muncul di lonceng ini.",
+      "url": "https://github.com/musa-cmyk/wovenote/issues",
+      "date": "2026-12-23",
+      "minVersion": "",
+      "maxVersion": "",
+      "pinned": false
+    }
+  ],
+  "donation": {
+    "saweria": "https://saweria.co/pixeldev",
+    "trakteer": "",
+    "github": "",
+    "message": "Wovenote gratis, tanpa iklan, dan open source. Kalau aplikasi ini membantu, dukung pengembangannya supaya bisa terus diperbaiki dan diperbarui 🙏"
+  }
+}

@@ -45,6 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.musacmyk.wovenote.kunci.Tujuan
 import com.musacmyk.wovenote.ui.BerandaUi
+import com.musacmyk.wovenote.ui.BukuUi
 import com.musacmyk.wovenote.ui.CadanganUi
 import com.musacmyk.wovenote.ui.CariUi
 import com.musacmyk.wovenote.ui.CatatUi
@@ -184,6 +185,7 @@ class MainActivity : FragmentActivity() {
                             Layar.Cari -> CariUi(app, nav)
                             Layar.Sampah -> SampahUi(app, nav)
                             Layar.Pengaturan -> PengaturanUi(app, nav, ::aturKunci)
+                            Layar.Buku -> BukuUi(app, nav)
                             Layar.PengaturanAi -> PengaturanAiUi(app, nav)
                             is Layar.Rapi -> RapiUi(app, nav, layar)
                             Layar.Cadangan -> CadanganUi(app, nav)

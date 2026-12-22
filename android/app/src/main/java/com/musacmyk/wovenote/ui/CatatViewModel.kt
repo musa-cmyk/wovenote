@@ -53,6 +53,7 @@ class CatatViewModel(
     private val transkrip: Transkrip,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val saatIsiBaru: () -> Unit = {},
 ) {
     val baru = idIsi == null
     private val id = idIsi ?: UUID.randomUUID().toString()
@@ -108,6 +109,7 @@ class CatatViewModel(
         val dasar = lama ?: Isi(id = id, tanggal = 0, dibuat = System.currentTimeMillis(), diubah = 0)
         val isi = dasar.copy(judul = s.judul, teks = s.teks, tanggal = s.tanggal.toEpochDay(), dihapus = null)
         if (isi != lama) repo.simpan(isi)
+        if (lama == null) saatIsiBaru()
         _state.update { if (it.teks == s.teks && it.judul == s.judul && it.tanggal == s.tanggal) it.copy(tersimpan = true) else it }
     }
 

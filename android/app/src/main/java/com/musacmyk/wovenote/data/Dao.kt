@@ -96,6 +96,8 @@ abstract class IsiDao {
         return jumlah
     }
 
+    @Query("SELECT EXISTS(SELECT 1 FROM isi WHERE dibuat >= :waktu AND dihapus IS NULL)") abstract fun adaSejak(waktu: Long): Boolean
+
     @Upsert abstract fun simpan(isi: Isi)
     @Upsert abstract fun simpanMedia(media: Media)
     @Upsert abstract fun simpanLabel(label: Label)

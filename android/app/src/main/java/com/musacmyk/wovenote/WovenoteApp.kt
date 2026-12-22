@@ -9,6 +9,7 @@ import com.musacmyk.wovenote.data.Db
 import com.musacmyk.wovenote.data.Repo
 import com.musacmyk.wovenote.kunci.AturanKunci
 import com.musacmyk.wovenote.media.SimpanMedia
+import com.musacmyk.wovenote.standar.Standar
 import com.musacmyk.wovenote.suara.Perekam
 import com.musacmyk.wovenote.suara.Transkrip
 import com.musacmyk.wovenote.suara.TranskripAndroid
@@ -37,6 +38,7 @@ class WovenoteApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Standar.init(this)
         scope.launch {
             val suara = repo.berkasSuara()
             withContext(Dispatchers.IO) { suara.forEach { runCatching { perbaikiWav(it) } } }
@@ -44,5 +46,5 @@ class WovenoteApp : Application() {
         }
     }
 
-    fun catatVm(idIsi: String?) = CatatViewModel(repo, media, LocalDate::now, idIsi, transkrip, scope)
+    fun catatVm(idIsi: String?) = CatatViewModel(repo, media, LocalDate::now, idIsi, transkrip, scope) { Standar.recordSuccess() }
 }
