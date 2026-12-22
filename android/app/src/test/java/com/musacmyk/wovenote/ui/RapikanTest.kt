@@ -29,12 +29,13 @@ class RapikanTest {
     private lateinit var vm: RapikanViewModel
     private val scope = CoroutineScope(Job() + Dispatchers.Default)
 
-    @Before fun siap() = runBlocking {
+    @Before fun siap(): Unit = runBlocking {
         db = dbUji(); repo = Repo(db, File("tidak-dipakai"), { 1L })
         listOf("a", "b", "c").forEach { repo.simpan(Isi(id = it, tanggal = 1, teks = it, dibuat = 1, diubah = 0)) }
         repo.simpanLabel(Label("k", "Keluarga"))
         vm = RapikanViewModel(repo, scope)
         tunggu(3)
+        Unit
     }
 
     @After fun tutup() { scope.cancel(); db.close() }
