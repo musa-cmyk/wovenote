@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import java.time.YearMonth
 
 sealed interface Layar {
     data object Beranda : Layar
@@ -14,11 +15,14 @@ sealed interface Layar {
     data object Pengaturan : Layar
     data object Cadangan : Layar
     data object PengaturanAi : Layar
-    data object Buku : Layar
+    /** Rentang hari (epochDay); null berarti tahun ini. */
+    data class Buku(val dari: Long? = null, val sampai: Long? = null) : Layar
+    data class Rangkuman(val bulan: YearMonth) : Layar
+    data class Kartu(val id: String) : Layar
     class Rapi(val vm: RapiViewModel) : Layar
     data class Detail(val id: String) : Layar
     /** [dariWidget] boleh tampil saat terkunci karena isinya baru dibuat di layar itu juga. */
-    class Catat(val vm: CatatViewModel, val mulai: Mulai, val dariWidget: Boolean) : Layar {
+    class Catat(val vm: CatatViewModel, val mulai: Mulai, val dariWidget: Boolean, /** Selesai berarti kembali ke aplikasi pengirim. */ val dariKiriman: Boolean = false) : Layar {
         var sudahMulai = false
     }
 }

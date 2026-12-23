@@ -5,6 +5,7 @@ import com.musacmyk.wovenote.data.HARI_SAMPAH
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.MS_SEHARI
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -27,6 +28,8 @@ fun judulTampil(i: IsiLengkap): String {
 
 fun kelompokBulan(daftar: List<IsiLengkap>): List<Pair<String, List<IsiLengkap>>> =
     daftar.groupBy { LocalDate.ofEpochDay(it.isi.tanggal).format(BULAN) }.toList()
+
+fun namaBulan(b: YearMonth): String = b.format(BULAN)
 
 fun tanggalLengkap(t: LocalDate): String = if (t == LocalDate.now()) "Hari ini" else t.format(LENGKAP)
 

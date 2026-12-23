@@ -1,6 +1,7 @@
 package com.musacmyk.wovenote
 
 import android.content.ContentValues
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,11 +23,14 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.musacmyk.wovenote.ai.KunciAi
+import com.musacmyk.wovenote.buku.OpsiBuku
 import com.musacmyk.wovenote.buku.tulisBuku
 import com.musacmyk.wovenote.data.Butir
 import com.musacmyk.wovenote.data.Isi
 import com.musacmyk.wovenote.data.Jenis
 import com.musacmyk.wovenote.data.Media
+import com.musacmyk.wovenote.kartu.Gaya
+import com.musacmyk.wovenote.kartu.buatKartu
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +54,8 @@ class PerangkatTest {
         Thread.sleep(700)
         ParcelFileDescriptor.AutoCloseInputStream(instrumen.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/wn-$nama.png")).use { it.readBytes() }
     }
+
+    private fun berkasUnduhan(nama: String, mime: String) = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, nama); put(MediaStore.MediaColumns.MIME_TYPE, mime) })!!
 
     private fun tunggu(teks: String) = layar.waitUntil(10_000) { layar.onAllNodesWithText(teks, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
@@ -80,6 +87,10 @@ class PerangkatTest {
         tunggu("setahun lalu"); layar.waitForIdle()
         layar.onNodeWithText("Belum dirapikan", substring = true).assertIsDisplayed(); potret("1-beranda")
         layar.onAllNodesWithText("Hujan dan sandal putus").onFirst().performClick(); tunggu("Lihat tulisan asli"); potret("2-detail")
+        layar.onNodeWithText("Kirim sebagai kartu").performScrollTo().performClick(); layar.waitUntil(10_000) { layar.onAllNodesWithContentDescription("Pratinjau kartu").fetchSemanticsNodes().isNotEmpty() }; potret("8-kartu")
+        layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Lihat tulisan asli")
+        layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
+        layar.onAllNodesWithText("Rangkuman").onFirst().performScrollTo().performClick(); tunggu("Jadikan buku bulan ini"); potret("9-rangkuman")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
         layar.onNodeWithText("Catat").performClick(); tunggu("Bantu aku ingat")
         layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("jalan pagi ke sawah"); potret("3-catat")
@@ -94,10 +105,28 @@ class PerangkatTest {
         layar.onNodeWithContentDescription("Pengaturan").performClick(); tunggu("Pengingat harian"); potret("6-pengaturan")
         layar.onNodeWithText("Buku PDF").performScrollTo().performClick(); tunggu("cerita akan masuk buku"); potret("7-buku")
 
-        val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, "wn-buku.pdf"); put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf") })!!
+        val uri = berkasUnduhan("wn-buku.pdf", "application/pdf")
         val semua = runBlocking { listOf("u1", "u2", "u3").map { app.repo.ambil(it)!! } }.sortedBy { it.isi.tanggal }
-        val halaman = app.contentResolver.openOutputStream(uri)!!.use { tulisBuku(semua, "Cerita Keluarga", "2025 sampai 2026", app.media.folder, it) }
+        val halaman = app.contentResolver.openOutputStream(uri)!!.use { tulisBuku(semua, "Cerita Keluarga", "2025 sampai 2026", app.media.folder, it, OpsiBuku(nama, "Untuk istri dan anak-anakku,\nyang membuat hari biasa jadi cerita.")) }
         app.contentResolver.openFileDescriptor(uri, "r")!!.use { PdfRenderer(it).use { r -> assertEquals(halaman, r.pageCount) } }
-        assertTrue("halaman: $halaman", halaman in 4..8)
+        assertTrue("halaman: $halaman", halaman in 7..11)
+
+        Gaya.entries.forEach { g ->
+            val teks = if (g == Gaya.MALAM) (cerita + " ").repeat(20) else cerita
+            val gambar = buatKartu(if (g == Gaya.SEJUK) "" else "Hujan dan sandal putus", teks, "Senin, 22 Desember 2025", if (g == Gaya.SEJUK) null else b, g).gambar
+            app.contentResolver.openOutputStream(berkasUnduhan("wn-kartu-${g.name.lowercase()}.png", "image/png"))!!.use { gambar.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+        // Kiriman dari aplikasi lain: foto dan keterangan tersimpan, lalu layar menutup sendiri.
+        val foto = berkasUnduhan("kiriman.jpg", "image/jpeg")
+        app.contentResolver.openOutputStream(foto)!!.use { b.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        app.startActivity(Intent(Intent.ACTION_SEND).setClass(app, MainActivity::class.java).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, foto).putExtra(Intent.EXTRA_TEXT, "kiriman dari galeri").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        tunggu("kiriman dari galeri"); tunggu("Tersimpan di HP"); potret("10-kiriman")
+        val masuk = runBlocking { app.repo.isiCadangan() }.let { c -> c.isi.single { it.teks == "kiriman dari galeri" }.let { i -> c.media.single { it.isiId == i.id } } }
+        assertTrue(app.media.berkas(masuk.berkas).length() > 0)
+        val kegiatan = layar.activity
+        layar.onNodeWithText("Selesai").performClick()
+        repeat(50) { if (!kegiatan.isFinishing) Thread.sleep(100) }
+        assertTrue(kegiatan.isFinishing)
     }
 }

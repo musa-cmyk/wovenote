@@ -43,6 +43,7 @@ import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.ingat.bulanIsi
 import com.musacmyk.wovenote.ingat.kenangan
 import com.musacmyk.wovenote.standar.Standar
 import com.musacmyk.wovenote.standar.StandarConfig
@@ -122,10 +123,15 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
                         }
                     }
                     kelompokBulan(isi).forEach { (bulan, anggota) ->
-                    item("bulan-$bulan") { Text(bulan, Modifier.padding(start = 20.dp, top = 24.dp, bottom = 4.dp), style = MaterialTheme.typography.titleLarge) }
+                    item("bulan-$bulan") {
+                        Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(bulan, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                            TombolTeks("Rangkuman", ikon(R.drawable.ikon_foto)) { nav.buka(Layar.Rangkuman(bulanIsi(anggota.first()))) }
+                        }
+                    }
                     items(anggota, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
                     }
-                    item("buku") { TombolTeks("Jadikan buku PDF", ikon(R.drawable.ikon_cerita), Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) { nav.buka(Layar.Buku) } }
+                    item("buku") { TombolTeks("Jadikan buku PDF", ikon(R.drawable.ikon_cerita), Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) { nav.buka(Layar.Buku()) } }
                 }
                 else -> items(isi, { it.isi.id }) { BarisIsi(it, app.media.folder) { nav.buka(Layar.Detail(it.isi.id)) } }
             }

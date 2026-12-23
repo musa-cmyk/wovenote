@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -102,6 +103,7 @@ fun DetailUi(app: WovenoteApp, nav: Navigasi, id: String) {
                     nav.pesan = Pesan("Kembali ke tulisan asli", "Urungkan") { app.scope.launch { app.repo.aturCerita(id, cerita) } }
                 }
             }
+            if (i.isi.jenis != Jenis.CEKLIS && (i.isi.teks.isNotBlank() || i.media.any { it.jenis == "foto" })) TombolTeks("Kirim sebagai kartu", Icons.Filled.Share) { nav.buka(Layar.Kartu(id)) }
             i.media.filter { it.jenis == "suara" }.forEach { PemutarSuara(File(app.media.folder, it.berkas)) }
             HorizontalDivider()
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

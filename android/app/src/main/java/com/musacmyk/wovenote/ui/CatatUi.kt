@@ -137,7 +137,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
             }
         }
         if (vm.baru && !merekam) TombolTeks("Bantu aku ingat", ikon(R.drawable.ikon_tanya), Modifier.padding(horizontal = 8.dp)) { bertanya = true }
-        val status = s.pesan ?: when { merekam -> "Merekam… %d:%02d (paling lama 3 menit)".format(detik / 60, detik % 60); s.mengubahSuara -> "Mengubah suara menjadi teks…"; s.tersimpan -> "Tersimpan di HP"; else -> "" }
+        val status = s.pesan ?: when { merekam -> "Merekam… %d:%02d (paling lama 3 menit)".format(detik / 60, detik % 60); s.menyalin > 0 -> "Menyalin foto…"; s.mengubahSuara -> "Mengubah suara menjadi teks…"; s.tersimpan -> "Tersimpan di HP"; else -> "" }
         TeksRedup(status, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         if (merekam) Button({ app.perekam.berhenti() }, Modifier.fillMaxWidth().padding(20.dp, 8.dp)) { IkonTeks(ikon(R.drawable.ikon_henti), "Selesai merekam") }
         else Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -163,7 +163,7 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
     if (bertanya) BantuIngat(app, { bertanya = false }) { vm.ubahTeks(tambahJawaban(vm.state.value.teks, it)) }
 }
 
-private fun sumberFoto(app: WovenoteApp, uri: Uri): SumberFoto {
+internal fun sumberFoto(app: WovenoteApp, uri: Uri): SumberFoto {
     val ekstensi = app.contentResolver.getType(uri)?.let(MimeTypeMap.getSingleton()::getExtensionFromMimeType) ?: "jpg"
     return SumberFoto(ekstensi) { app.contentResolver.openInputStream(uri) }
 }

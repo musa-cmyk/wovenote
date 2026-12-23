@@ -103,7 +103,7 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
             }
             TombolTeks("Tambah label", Icons.Filled.Add) { disunting = Label(UUID.randomUUID().toString(), "") }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            TombolTeks("Buku PDF", ikon(R.drawable.ikon_cerita)) { nav.buka(Layar.Buku) }
+            TombolTeks("Buku PDF", ikon(R.drawable.ikon_cerita)) { nav.buka(Layar.Buku()) }
             TombolTeks("AI perapi tulisan", Icons.Filled.Star) { nav.buka(Layar.PengaturanAi) }
             TombolTeks("Cadangan dan pemulihan", ikon(R.drawable.ikon_awan)) { nav.buka(Layar.Cadangan) }
             TombolTeks("Buka Sampah", Icons.Filled.Delete) { nav.buka(Layar.Sampah) }

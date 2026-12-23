@@ -32,32 +32,41 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musacmyk.wovenote.R
 import com.musacmyk.wovenote.WovenoteApp
+import com.musacmyk.wovenote.buku.OpsiBuku
 import com.musacmyk.wovenote.buku.tulisBuku
 import com.musacmyk.wovenote.buku.untukBuku
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.ingat.bulanIsi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 @Composable
-fun BukuUi(app: WovenoteApp, nav: Navigasi) {
+fun BukuUi(app: WovenoteApp, nav: Navigasi, layar: Layar.Buku) {
     val semua by remember { app.repo.daftar(setOf(Jenis.CERITA)) }.collectAsStateWithLifecycle(emptyList<IsiLengkap>())
     val tahunIni = LocalDate.now().year
     var judul by rememberSaveable { mutableStateOf("Cerita Keluarga") }
-    var dari by rememberSaveable { mutableLongStateOf(LocalDate.of(tahunIni, 1, 1).toEpochDay()) }
-    var sampai by rememberSaveable { mutableLongStateOf(LocalDate.of(tahunIni, 12, 31).toEpochDay()) }
+    var dari by rememberSaveable { mutableLongStateOf(layar.dari ?: LocalDate.of(tahunIni, 1, 1).toEpochDay()) }
+    var sampai by rememberSaveable { mutableLongStateOf(layar.sampai ?: LocalDate.of(tahunIni, 12, 31).toEpochDay()) }
+    var sampul by rememberSaveable { mutableStateOf<String?>(null) }
+    var persembahan by rememberSaveable { mutableStateOf("") }
+    var pembatas by rememberSaveable { mutableStateOf(true) }
     var pilih by remember { mutableIntStateOf(0) }
     var bekerja by remember { mutableStateOf(false) }
     val terpilih = remember(semua, dari, sampai) { untukBuku(semua, LocalDate.ofEpochDay(dari), LocalDate.ofEpochDay(sampai)) }
+    val foto = remember(terpilih) { terpilih.flatMap { i -> i.media.filter { it.jenis == "foto" } } }
+    // Rentang bisa berubah setelah foto sampul dipilih.
+    val fotoSampul = sampul?.takeIf { s -> foto.any { it.berkas == s } }
+    val banyakBulan = remember(terpilih) { terpilih.distinctBy(::bulanIsi).size > 1 }
     val rentang = rentangBuku(LocalDate.ofEpochDay(dari), LocalDate.ofEpochDay(sampai))
     val simpan = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         bekerja = true
         app.scope.launch {
             val halaman = withContext(Dispatchers.IO) {
-                runCatching { app.contentResolver.openOutputStream(uri, "wt")!!.use { tulisBuku(terpilih, judul.trim().ifEmpty { "Cerita Keluarga" }, rentang, app.media.folder, it) } }.getOrNull()
+                runCatching { app.contentResolver.openOutputStream(uri, "wt")!!.use { tulisBuku(terpilih, judul.trim().ifEmpty { "Cerita Keluarga" }, rentang, app.media.folder, it, OpsiBuku(fotoSampul, persembahan, pembatas)) } }.getOrNull()
             }
             nav.pesan = Pesan(if (halaman != null) "Buku $halaman halaman sudah disimpan." else "Bukunya gagal dibuat. Coba simpan di tempat lain.")
             bekerja = false
@@ -81,6 +90,12 @@ fun BukuUi(app: WovenoteApp, nav: Navigasi) {
                 TombolTeks("Sampai ${tanggalPendek(LocalDate.ofEpochDay(sampai))}", Icons.Filled.DateRange, Modifier.weight(1f)) { pilih = 2 }
             }
             Text(if (terpilih.isEmpty()) "Belum ada cerita di rentang ini. Hanya isi berjenis Cerita yang masuk buku." else "${terpilih.size} cerita akan masuk buku.", style = MaterialTheme.typography.titleMedium)
+            if (foto.isNotEmpty()) {
+                Text("Foto sampul", style = MaterialTheme.typography.titleMedium)
+                PilihFoto(foto, fotoSampul, app.media.folder) { sampul = it }
+            }
+            OutlinedTextField(persembahan, { persembahan = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("Persembahan (boleh kosong)") }, placeholder = { Text("Untuk istri dan anak-anakku") }, maxLines = 4)
+            if (banyakBulan) ChipIkon("Halaman pembatas tiap bulan", Icons.Filled.DateRange, pembatas) { pembatas = !pembatas }
             Button({ simpan.launch("Wovenote - $rentang.pdf") }, Modifier.fillMaxWidth(), enabled = terpilih.isNotEmpty() && !bekerja) { IkonTeks(ikon(R.drawable.ikon_cerita), "Buat dan simpan PDF") }
             TeksRedup("Siapa pun yang menerima berkas PDF-nya bisa membaca isinya.", Modifier.padding(bottom = 32.dp))
         }

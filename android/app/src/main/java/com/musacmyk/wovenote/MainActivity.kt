@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -43,7 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.musacmyk.wovenote.kunci.Tujuan
+import com.musacmyk.wovenote.terima.bacaKiriman
 import com.musacmyk.wovenote.ui.BerandaUi
 import com.musacmyk.wovenote.ui.BukuUi
 import com.musacmyk.wovenote.ui.CadanganUi
@@ -51,17 +54,25 @@ import com.musacmyk.wovenote.ui.CariUi
 import com.musacmyk.wovenote.ui.CatatUi
 import com.musacmyk.wovenote.ui.DetailUi
 import com.musacmyk.wovenote.ui.IkonTeks
+import com.musacmyk.wovenote.ui.KartuUi
 import com.musacmyk.wovenote.ui.Layar
+import com.musacmyk.wovenote.ui.Mulai
 import com.musacmyk.wovenote.ui.Navigasi
 import com.musacmyk.wovenote.ui.PengaturanAiUi
 import com.musacmyk.wovenote.ui.PengaturanUi
 import com.musacmyk.wovenote.ui.Pesan
+import com.musacmyk.wovenote.ui.RangkumanUi
 import com.musacmyk.wovenote.ui.RapiUi
 import com.musacmyk.wovenote.ui.RapikanUi
 import com.musacmyk.wovenote.ui.SampahUi
 import com.musacmyk.wovenote.ui.WovenoteTheme
 import com.musacmyk.wovenote.ui.ikon
+import com.musacmyk.wovenote.ui.sumberFoto
 import com.musacmyk.wovenote.widget.mulaiDari
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+private const val MAKS_KIRIMAN = 20
 
 /** FragmentActivity dibutuhkan BiometricPrompt. */
 class MainActivity : FragmentActivity() {
@@ -87,10 +98,13 @@ class MainActivity : FragmentActivity() {
 
     /** Dibuka dari daftar aplikasi terakhir membawa intent lama, jadi tidak dianggap ketukan widget baru. */
     private fun terima(intent: Intent?) {
-        val mulai = mulaiDari(intent) ?: return
+        val kiriman = bacaKiriman(intent, packageName)
+        val mulai = mulaiDari(intent) ?: Mulai.KETIK.takeIf { kiriman != null } ?: return
         if (intent!!.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         latarSejak = null
-        nav.buka(Layar.Catat(app.catatVm(null), mulai, dariWidget = true))
+        val vm = app.catatVm(null)
+        nav.buka(Layar.Catat(vm, mulai, dariWidget = true, dariKiriman = kiriman != null))
+        kiriman?.let { k -> vm.terima(k.teks, k.foto.take(MAKS_KIRIMAN).map { sumberFoto(app, it) }, maxOf(0, k.foto.size - MAKS_KIRIMAN)) }
         nav.terkunci = harusMinta(Tujuan.CATAT_BARU)
     }
 
@@ -118,11 +132,22 @@ class MainActivity : FragmentActivity() {
 
     private fun kembali() {
         val catat = nav.puncak as? Layar.Catat
+        if (catat?.dariKiriman == true) return selesaiKiriman(catat)
         // Belum dibuka kuncinya: tutup aplikasi, jangan perlihatkan Beranda walau sekejap.
         if (catat?.dariWidget == true && harusMinta(Tujuan.LAINNYA)) {
             nav.tutupCatat()
             finish()
         } else nav.kembali()
+    }
+
+    /** Izin membaca foto pengirim hilang saat layar ini ditutup, jadi penyalinannya ditunggu dulu. */
+    private fun selesaiKiriman(catat: Layar.Catat) {
+        lifecycleScope.launch {
+            val s = catat.vm.state.first { it.menyalin == 0 }
+            nav.tutupCatat()
+            if (s.teks.isNotBlank() || s.media.isNotEmpty()) Toast.makeText(app, "Tersimpan di Wovenote", Toast.LENGTH_SHORT).show()
+            finish()
+        }
     }
 
     private fun aturKunci(nyala: Boolean): Boolean {
@@ -185,7 +210,9 @@ class MainActivity : FragmentActivity() {
                             Layar.Cari -> CariUi(app, nav)
                             Layar.Sampah -> SampahUi(app, nav)
                             Layar.Pengaturan -> PengaturanUi(app, nav, ::aturKunci)
-                            Layar.Buku -> BukuUi(app, nav)
+                            is Layar.Buku -> BukuUi(app, nav, layar)
+                            is Layar.Rangkuman -> RangkumanUi(app, nav, layar.bulan)
+                            is Layar.Kartu -> KartuUi(app, nav, layar.id)
                             Layar.PengaturanAi -> PengaturanAiUi(app, nav)
                             is Layar.Rapi -> RapiUi(app, nav, layar)
                             Layar.Cadangan -> CadanganUi(app, nav)

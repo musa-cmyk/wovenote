@@ -1,19 +1,20 @@
 package com.musacmyk.wovenote.buku
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import com.musacmyk.wovenote.data.IsiLengkap
 import com.musacmyk.wovenote.data.Jenis
+import com.musacmyk.wovenote.ingat.bulanIsi
+import com.musacmyk.wovenote.media.bacaFoto
+import com.musacmyk.wovenote.media.potongTengah
+import com.musacmyk.wovenote.ui.namaBulan
 import com.musacmyk.wovenote.ui.tanggalBuku
 import java.io.File
 import java.io.OutputStream
@@ -25,6 +26,7 @@ private const val LEBAR = 420
 private const val TINGGI = 595
 private const val TEPI = 50
 private const val BAWAH = TINGGI - 58
+private const val TINGGI_SAMPUL = 380
 private const val LEBAR_ISI = LEBAR - 2 * TEPI
 private const val HITAM = 0xFF16181D.toInt()
 private const val ABU = 0xFF666A73.toInt()
@@ -66,12 +68,15 @@ private class KertasPdf(private val dokumen: PdfDocument) : Kertas {
     }
 }
 
+/** [sampul] adalah nama berkas foto di folder media. Pembatas bulan dilewati kalau semua cerita ada di satu bulan. */
+data class OpsiBuku(val sampul: String? = null, val persembahan: String = "", val pembatasBulan: Boolean = true)
+
 /** Mengembalikan jumlah halaman. */
-fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, keluar: OutputStream): Int {
+fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, keluar: OutputStream, opsi: OpsiBuku = OpsiBuku()): Int {
     val dokumen = PdfDocument()
     val kertas = KertasPdf(dokumen)
     try {
-        return susunBuku(cerita, judul, rentang, folder, kertas).also { dokumen.writeTo(keluar) }
+        return susunBuku(cerita, judul, rentang, folder, kertas, opsi).also { dokumen.writeTo(keluar) }
     } finally {
         // close() menolak halaman yang masih terbuka dan akan menutupi kesalahan aslinya.
         runCatching { kertas.selesaiHalaman() }
@@ -79,12 +84,19 @@ fun tulisBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: 
     }
 }
 
-fun susunBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, kertas: Kertas): Int {
+fun susunBuku(cerita: List<IsiLengkap>, judul: String, rentang: String, folder: File, kertas: Kertas, opsi: OpsiBuku = OpsiBuku()): Int {
     val buku = Penulis(kertas)
     val sisi = sisiFoto(cerita.sumOf { i -> i.media.count { it.jenis == "foto" } })
-    buku.sampul(judul, rentang)
+    val fotoSampul = opsi.sampul?.let { bacaFoto(File(folder, it), 1_000) }
+    buku.sampul(judul, rentang, fotoSampul)
+    fotoSampul?.recycle()
+    if (opsi.persembahan.isNotBlank()) buku.persembahan(opsi.persembahan.trim())
+    val perBulan = cerita.groupingBy(::bulanIsi).eachCount()
+    val berpembatas = opsi.pembatasBulan && perBulan.size > 1
     for ((n, i) in cerita.withIndex()) {
-        buku.mulaiCerita(n == 0)
+        val bulanBaru = berpembatas && (n == 0 || bulanIsi(cerita[n - 1]) != bulanIsi(i))
+        if (bulanBaru) buku.pembatas(namaBulan(bulanIsi(i)), "${perBulan[bulanIsi(i)]} cerita")
+        buku.mulaiCerita(n == 0 || bulanBaru)
         buku.teks(tanggalBuku(LocalDate.ofEpochDay(i.isi.tanggal)), huruf(9f, ABU), 4)
         if (i.isi.judul.isNotBlank()) buku.teks(i.isi.judul.trim(), huruf(17f, HITAM, Typeface.BOLD), 10)
         buku.teks((i.isi.cerita?.takeIf { it.isNotBlank() } ?: i.isi.teks).trim(), huruf(11f, HITAM), 12)
@@ -121,11 +133,25 @@ private class Penulis(private val kertas: Kertas) {
         kini = null
     }
 
-    fun sampul(judul: String, rentang: String) {
+    fun sampul(judul: String, rentang: String, foto: Bitmap?) {
         halamanBaru()
-        y = 200
+        if (foto != null) kanvas.drawBitmap(foto, potongTengah(foto.width, foto.height, LEBAR, TINGGI_SAMPUL), RectF(0f, 0f, LEBAR.toFloat(), TINGGI_SAMPUL.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
+        y = if (foto != null) TINGGI_SAMPUL + 36 else 200
         teks(judul, huruf(30f, HITAM, Typeface.BOLD), 14, Layout.Alignment.ALIGN_CENTER)
         teks(rentang, huruf(12f, ABU), 0, Layout.Alignment.ALIGN_CENTER)
+    }
+
+    fun persembahan(isi: String) {
+        halamanBaru()
+        y = 210
+        teks(isi, huruf(13f, HITAM, Typeface.ITALIC), 0, Layout.Alignment.ALIGN_CENTER)
+    }
+
+    fun pembatas(bulan: String, jumlah: String) {
+        halamanBaru()
+        y = 220
+        teks(bulan, huruf(26f, HITAM, Typeface.BOLD), 8, Layout.Alignment.ALIGN_CENTER)
+        teks(jumlah, huruf(11f, ABU), 0, Layout.Alignment.ALIGN_CENTER)
     }
 
     /** Cerita baru melanjutkan halaman yang sama kalau ruangnya masih lega. */
@@ -170,18 +196,3 @@ private class Penulis(private val kertas: Kertas) {
 
 /** PdfDocument menahan semua foto sampai ditulis, jadi sisi terpanjangnya mengecil kalau fotonya banyak (total sekitar 250 MB, 4 byte per piksel, rasio 4:3). */
 fun sisiFoto(jumlah: Int): Int = sqrt(250_000_000.0 / (3 * maxOf(1, jumlah))).toInt().coerceIn(400, 1_000)
-
-/** Diperkecil supaya PDF tidak membengkak; null kalau berkasnya hilang atau rusak. */
-private fun bacaFoto(f: File, sisi: Int): Bitmap? = runCatching {
-    if (Build.VERSION.SDK_INT >= 28) ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
-        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        val terbesar = maxOf(info.size.width, info.size.height)
-        if (terbesar > sisi) d.setTargetSize(maxOf(1, info.size.width * sisi / terbesar), maxOf(1, info.size.height * sisi / terbesar))
-    } else {
-        val ukuran = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(f.path, ukuran)
-        var bagi = 1
-        while (maxOf(ukuran.outWidth, ukuran.outHeight) / (bagi * 2) >= sisi) bagi *= 2
-        BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = bagi })
-    }
-}.getOrNull()

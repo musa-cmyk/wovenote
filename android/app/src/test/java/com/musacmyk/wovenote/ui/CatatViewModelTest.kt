@@ -71,6 +71,19 @@ class CatatViewModelTest {
         assertEquals("versi 4", semua().single().isi.teks)
     }
 
+    @Test fun kiriman_dari_aplikasi_lain_tersimpan() = runTest {
+        val vm = vm(); vm.terima("di pantai", listOf(foto("a"), foto("b")), lebih = 3)
+        assertEquals(1, vm.state.value.menyalin)
+        advanceUntilIdle()
+        assertEquals("di pantai", semua().single().isi.teks); assertEquals(2, semua().single().media.size)
+        assertEquals(0, vm.state.value.menyalin); assertEquals("Hanya 2 foto pertama yang diambil.", vm.state.value.pesan)
+    }
+
+    @Test fun kiriman_tak_dikenal_tidak_membuat_catatan() = runTest {
+        val vm = vm(); vm.terima("", emptyList(), 0); vm.tutup(); advanceUntilIdle()
+        assertEquals(0, semua().size); assertTrue(vm.state.value.pesan!!.startsWith("Yang dibagikan"))
+    }
+
     @Test fun isi_baru_dihitung_sekali() = runTest {
         val vm = vm(); vm.ubahTeks("a"); advanceUntilIdle(); vm.ubahTeks("ab"); advanceUntilIdle()
         assertEquals(1, isiBaru)

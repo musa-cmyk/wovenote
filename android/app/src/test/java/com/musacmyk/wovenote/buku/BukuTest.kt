@@ -51,9 +51,20 @@ class BukuTest {
             override fun halaman(nomor: Int, lebar: Int, tinggi: Int): Canvas = Canvas(Bitmap.createBitmap(lebar, tinggi, Bitmap.Config.ARGB_8888).also { it.eraseColor(Color.WHITE); gambarHalaman += it })
             override fun selesaiHalaman() = Unit
         }
-        val halaman = susunBuku(cerita, "Cerita Keluarga", "2026", tmp.root, kertas)
+        val halaman = susunBuku(cerita, "Cerita Keluarga", "2026", tmp.root, kertas, OpsiBuku(pembatasBulan = false))
         assertEquals(gambarHalaman.size, halaman)
         assertTrue("halaman: $halaman", halaman in 5..9)
+    }
+
+    @Test fun persembahan_dan_pembatas_bulan_menambah_halaman() {
+        fun halaman(cerita: List<IsiLengkap>, opsi: OpsiBuku) = susunBuku(cerita, "Buku", "2026", tmp.root, object : Kertas {
+            override fun halaman(nomor: Int, lebar: Int, tinggi: Int) = Canvas(Bitmap.createBitmap(lebar, tinggi, Bitmap.Config.ARGB_8888))
+            override fun selesaiHalaman() = Unit
+        }, opsi)
+        val tigaBulan = listOf(isi("a", "2026-01-01", "a"), isi("b", "2026-02-01", "b"), isi("c", "2026-03-01", "c"))
+        assertEquals("sampul dan satu halaman", 2, halaman(tigaBulan, OpsiBuku(pembatasBulan = false)))
+        assertEquals("sampul, persembahan, 3 x (pembatas + cerita)", 8, halaman(tigaBulan, OpsiBuku(sampul = "hilang.jpg", persembahan = "Untuk keluargaku")))
+        assertEquals("satu bulan tanpa pembatas", 2, halaman(listOf(isi("a", "2026-01-01", "a"), isi("b", "2026-01-09", "b")), OpsiBuku()))
     }
 
     @Test fun `foto mengecil kalau jumlahnya banyak`() {

@@ -40,6 +40,8 @@ data class CatatState(
     /** false selama isi lama masih dimuat; layar belum boleh diketik. */
     val siap: Boolean = true,
     val mengubahSuara: Boolean = false,
+    /** Banyaknya penyalinan foto yang belum selesai. */
+    val menyalin: Int = 0,
     /** ID rekaman yang menunggu izin dikirim ke layanan suara. */
     val tanyaIzin: String? = null,
 )
@@ -125,14 +127,23 @@ class CatatViewModel(
         _state.update { it.copy(media = media) }
     }
 
-    fun tambahFoto(foto: List<SumberFoto>) {
+    /** Isi yang dibagikan aplikasi lain; [lebih] adalah foto yang tidak ikut karena melewati batas. */
+    fun terima(teks: String, foto: List<SumberFoto>, lebih: Int) {
+        if (teks.isNotEmpty()) ubahTeks(teks)
+        if (teks.isEmpty() && foto.isEmpty()) _state.update { it.copy(pesan = "Yang dibagikan belum bisa diterima. Wovenote menerima tulisan dan foto.") }
+        if (foto.isNotEmpty()) tambahFoto(foto, lebih)
+    }
+
+    fun tambahFoto(foto: List<SumberFoto>, lebih: Int = 0) {
+        _state.update { it.copy(menyalin = it.menyalin + 1) }
         scope.launch {
             var gagal = 0
             for (f in foto) {
                 withContext(io) { simpanMedia.salin(f.buka, f.ekstensi) }
                     .onSuccess { simpan(paksa = true); tambah(it, "foto") }.onFailure { gagal++ }
             }
-            if (gagal > 0) _state.update { it.copy(pesan = "$gagal foto tidak bisa disimpan.") }
+            val pesan = listOfNotNull("$gagal foto tidak bisa disimpan.".takeIf { gagal > 0 }, "Hanya ${foto.size} foto pertama yang diambil.".takeIf { lebih > 0 })
+            _state.update { it.copy(menyalin = it.menyalin - 1, pesan = if (pesan.isEmpty()) it.pesan else pesan.joinToString(" ")) }
         }
     }
 

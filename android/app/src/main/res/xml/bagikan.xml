@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hanya folder sementara ini yang bisa dibagikan; media dan basis data tidak. -->
+<paths>
+    <cache-path name="bagikan" path="bagikan/" />
+</paths>
