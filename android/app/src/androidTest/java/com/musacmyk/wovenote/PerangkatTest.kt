@@ -129,17 +129,19 @@ class PerangkatTest {
         // Kiriman dari aplikasi lain: foto dan keterangan tersimpan, lalu layar menutup sendiri.
         val foto = berkasUnduhan("kiriman.jpg", "image/jpeg")
         app.contentResolver.openOutputStream(foto)!!.use { b.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        val niatAwal = layar.activity.intent
         app.startActivity(Intent(Intent.ACTION_SEND).setClass(app, MainActivity::class.java).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, foto).putExtra(Intent.EXTRA_TEXT, "kiriman dari galeri").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         tunggu("kiriman dari galeri"); tunggu("Tersimpan di HP"); potret("10-kiriman")
         val masuk = runBlocking { app.repo.isiCadangan() }.let { c -> c.isi.single { it.teks == "kiriman dari galeri" }.let { i -> c.media.single { it.isiId == i.id } } }
         assertTrue(app.media.berkas(masuk.berkas).length() > 0)
         val kegiatan = layar.activity
+        // Alat uji mengenali layar dari intent pertamanya; tanpa ini penutupannya tidak terlacak.
+        kegiatan.intent = niatAwal
         layar.onNodeWithText("Selesai").performClick()
         repeat(50) { if (!kegiatan.isFinishing) Thread.sleep(100) }
         assertTrue(kegiatan.isFinishing)
         val mulai = System.currentTimeMillis()
         while (!kegiatan.isDestroyed && System.currentTimeMillis() - mulai < 30_000) Thread.sleep(200)
-        println("TUTUP ${kegiatan.isDestroyed} ${System.currentTimeMillis() - mulai} ms")
         assertTrue("layar kiriman benar-benar tertutup", kegiatan.isDestroyed)
     }
 }
