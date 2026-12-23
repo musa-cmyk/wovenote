@@ -9,7 +9,9 @@ import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -19,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -95,7 +98,8 @@ class PerangkatTest {
         layar.onNodeWithText("Kirim sebagai kartu").performScrollTo().performClick(); layar.waitUntil(10_000) { layar.onAllNodesWithContentDescription("Pratinjau kartu").fetchSemanticsNodes().isNotEmpty() }; potret("8-kartu")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Lihat tulisan asli")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
-        layar.onAllNodesWithText("Rangkuman").onFirst().performScrollTo().performClick(); tunggu("Jadikan buku bulan ini"); potret("9-rangkuman")
+        layar.onAllNodesWithText("Rangkuman").onFirst().performScrollTo().performClick(); tunggu("5 foto"); potret("9-rangkuman")
+        layar.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Jadikan buku bulan ini")); potret("9b-rangkuman")
         layar.onNodeWithContentDescription("Kembali").performClick(); tunggu("Belum dirapikan")
         layar.onNodeWithText("Catat").performClick(); tunggu("Bantu aku ingat")
         layar.onAllNodes(hasSetTextAction()).onFirst().performTextInput("jalan pagi ke sawah"); potret("3-catat")
