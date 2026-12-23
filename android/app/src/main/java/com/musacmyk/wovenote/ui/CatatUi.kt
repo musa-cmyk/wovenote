@@ -104,7 +104,8 @@ fun CatatUi(app: WovenoteApp, layar: Layar.Catat, onSelesai: () -> Unit) {
         if (layar.sudahMulai) return@LaunchedEffect
         layar.sudahMulai = true
         when (layar.mulai) {
-            Mulai.KETIK -> if (vm.baru) fokus.requestFocus()
+            // Kiriman sudah berisi; keyboard hanya akan menutupi fotonya.
+            Mulai.KETIK -> if (vm.baru && !layar.dariKiriman) fokus.requestFocus()
             Mulai.SUARA -> mintaRekam()
             Mulai.FOTO -> bukaFoto()
         }

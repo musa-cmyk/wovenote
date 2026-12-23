@@ -80,6 +80,11 @@ class PerangkatTest {
             app.repo.tambahMedia(Media("um", "u1", "foto", nama, 0, 1))
             app.repo.simpan(isi("u2", hariIni.minusDays(3), "Makan malam di teras. Lampunya mati, jadi kami pakai lilin dan malah betah sampai malam."))
             app.repo.simpan(isi("u3", hariIni, (cerita + " ").repeat(40), "Cerita panjang"))
+            listOf(Color.rgb(70, 110, 90), Color.rgb(150, 80, 60), Color.rgb(60, 80, 130), Color.rgb(200, 180, 90), Color.rgb(120, 90, 140)).forEachIndexed { n, warna ->
+                val f = "33333333-3333-3333-3333-33333333333$n.jpg"
+                app.media.berkas(f).outputStream().use { Bitmap.createBitmap(if (n % 2 == 0) 900 else 1600, 1200, Bitmap.Config.ARGB_8888).apply { eraseColor(warna) }.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+                app.repo.tambahMedia(Media("f$n", if (n < 3) "u2" else "u3", "foto", f, n, 1))
+            }
             app.repo.simpan(isi("u4", hariIni, "", "Belanja", Jenis.CEKLIS))
             app.repo.aturButir("u4", listOf(Butir("b1", "u4", "susu", true, 0), Butir("b2", "u4", "telur", false, 1)))
             app.repo.simpan(isi("u5", hariIni, "telepon ibu nanti malam", jenis = Jenis.BARU))
@@ -109,7 +114,7 @@ class PerangkatTest {
         val semua = runBlocking { listOf("u1", "u2", "u3").map { app.repo.ambil(it)!! } }.sortedBy { it.isi.tanggal }
         val halaman = app.contentResolver.openOutputStream(uri)!!.use { tulisBuku(semua, "Cerita Keluarga", "2025 sampai 2026", app.media.folder, it, OpsiBuku(nama, "Untuk istri dan anak-anakku,\nyang membuat hari biasa jadi cerita.")) }
         app.contentResolver.openFileDescriptor(uri, "r")!!.use { PdfRenderer(it).use { r -> assertEquals(halaman, r.pageCount) } }
-        assertTrue("halaman: $halaman", halaman in 7..11)
+        assertTrue("halaman: $halaman", halaman in 9..15)
 
         Gaya.entries.forEach { g ->
             val teks = if (g == Gaya.MALAM) (cerita + " ").repeat(20) else cerita
@@ -128,5 +133,9 @@ class PerangkatTest {
         layar.onNodeWithText("Selesai").performClick()
         repeat(50) { if (!kegiatan.isFinishing) Thread.sleep(100) }
         assertTrue(kegiatan.isFinishing)
+        val mulai = System.currentTimeMillis()
+        while (!kegiatan.isDestroyed && System.currentTimeMillis() - mulai < 30_000) Thread.sleep(200)
+        println("TUTUP ${kegiatan.isDestroyed} ${System.currentTimeMillis() - mulai} ms")
+        assertTrue("layar kiriman benar-benar tertutup", kegiatan.isDestroyed)
     }
 }
