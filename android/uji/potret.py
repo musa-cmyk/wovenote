@@ -10,10 +10,17 @@ os.makedirs(OUT, exist_ok=True)
 def sh(*a, timeout=400): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=timeout, errors="replace").stdout
 def shell(c): return sh("shell", c)
 def shot(n):
-    time.sleep(1.5)
+    time.sleep(1.5); ui()
     with open(f"{OUT}/{n}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
     print("potret", n, flush=True)
-def ui(): shell("uiautomator dump /sdcard/u.xml"); return sh("exec-out", "cat", "/sdcard/u.xml")
+def ui():
+    """Emulator di CI kadang memunculkan "... isn't responding" milik launcher; jendela itu ditutup dulu."""
+    for _ in range(5):
+        shell("uiautomator dump /sdcard/u.xml"); x = sh("exec-out", "cat", "/sdcard/u.xml")
+        m = "responding" in x and re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if not m: break
+        shell(f"input tap {(int(m[1]) + int(m[3])) // 2} {(int(m[2]) + int(m[4])) // 2}"); time.sleep(3)
+    return x
 def find(t):
     m = re.search(r'(?:text|content-desc)="' + t + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', ui())
     return m and ((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)
@@ -25,7 +32,6 @@ def wait(t, sec=60):
         time.sleep(1)
     shot("gagal"); print(re.findall(r'(?:text|content-desc)="([^"]+)"', ui())); sys.exit(f"tidak ditemukan: {t}")
 def tap(t, sec=60): p = wait(t, sec); shell(f"input tap {p[0]} {p[1]}"); time.sleep(2)
-def swipe(a, b): shell(f"input swipe 540 {a} 540 {b} 900"); time.sleep(1.5)
 def back(): tap("Kembali")
 def buka(): shell(f"am start -n {PKG}/.MainActivity"); wait("Catat"); time.sleep(3)
 def clean_bar():
@@ -50,6 +56,8 @@ buka(); shot("beranda-antre"); tap("Belum dirapikan[^\"]*"); wait("Lewati dulu")
 
 # 3 dan 4. Cerita dibaca, lalu dikirim sebagai kartu.
 wait("Catat"); shot("beranda")
+tap("Pulang dari pasar[^\"]*"); wait("Kirim sebagai kartu"); shot("cerita-baru")
+tap("Kirim sebagai kartu"); wait("Pratinjau kartu"); time.sleep(2); shot("kartu-baru"); back(); back()
 tap("Pagi di pinggir sawah"); wait("Kirim sebagai kartu"); shot("cerita")
 tap("Kirim sebagai kartu"); wait("Pratinjau kartu"); time.sleep(2); shot("kartu"); back(); back()
 
