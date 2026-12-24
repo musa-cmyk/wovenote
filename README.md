@@ -12,10 +12,10 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 ## Cara pakai
 
-<picture>
+<p><picture>
   <source media="(max-width: 600px)" srcset="docs/gambar/cara-pakai-hp.webp">
   <img src="docs/gambar/cara-pakai.webp" width="100%" alt="Empat langkah: mencatat tulisan dan foto, memilih jenisnya, membaca ceritanya, lalu mengirimnya sebagai kartu gambar">
-</picture>
+</picture></p>
 
 1. **Catat.** Ketuk Catat dan tulis beberapa kata, atau bagikan foto dari Galeri ke Wovenote. Tersimpan sendiri.
 2. **Rapikan.** Saat senggang, buka Belum dirapikan dan pilih Cerita, Catatan, atau Ceklis.
@@ -24,10 +24,10 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 ## Tampilan
 
-<picture>
+<p><picture>
   <source media="(max-width: 600px)" srcset="docs/gambar/tampilan-hp.webp">
   <img src="docs/gambar/tampilan.webp" width="100%" alt="Beranda, rangkuman bulanan, daftar catatan, dan tema gelap">
-</picture>
+</picture></p>
 
 ### Buku PDF
 
@@ -65,7 +65,7 @@ Perlu Android 8 atau yang lebih baru.
 
 Versi baru dipasang langsung di atas versi lama, jadi catatan tidak hilang. Jangan menghapus aplikasinya dulu.
 
-> Wovenote masih versi uji. Sebagian fitur baru lulus uji otomatis dan belum lama dipakai di HP sungguhan. Kalau ada yang aneh, laporkan di [Issues](https://github.com/musa-cmyk/wovenote/issues).
+> Wovenote masih versi uji. Fitur terbaru sudah lulus uji otomatis, tetapi belum semuanya dicoba di HP sungguhan. Kalau ada yang aneh, laporkan di [Issues](https://github.com/musa-cmyk/wovenote/issues).
 
 ## Privasi
 
@@ -89,7 +89,7 @@ Versi baru dipasang langsung di atas versi lama, jadi catatan tidak hilang. Jang
 
 Wovenote gratis, tanpa iklan, dan open source. Kalau terbantu, dukung pengembangannya lewat **[Saweria](https://saweria.co/pixeldev)**. Semua fitur tetap gratis.
 
-<img src="android/app/src/main/res/drawable-nodpi/qr_dukung.png" width="180" alt="QR tautan ke Saweria">
+<img src="docs/gambar/qr-saweria.webp" width="180" alt="QR tautan ke Saweria">
 
 ## Untuk pengembang
 
