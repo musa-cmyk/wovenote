@@ -3,6 +3,8 @@ name: Build Wovenote (Android)
 on:
   push:
     branches: [ main, "feat/**" ]
+    # Tidak mengubah isi APK, jadi tidak perlu menerbitkan versi baru. Rahasia di berkas ini diperiksa oleh dokumen.yml.
+    paths-ignore: [ "README.md", "docs/**", ".github/**", "android/uji/**", "android/app/src/androidTest/**" ]
   workflow_dispatch:
 
 permissions:

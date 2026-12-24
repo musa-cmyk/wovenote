@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><!-- Susunan gambar README. Dirender oleh susun.py; tiap id menjadi satu berkas. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:transparent;font-family:"Inter","Roboto",sans-serif}
+.serif,h1,h2{font-family:"Noto Serif",Georgia,serif}
+.hp{border:9px solid #0a0f1d;border-radius:46px;overflow:hidden;background:#0a0f1d;box-shadow:0 26px 60px rgba(5,10,25,.42)}.hp img{display:block;width:100%;border-radius:37px}
+#banner{width:1600px;height:800px;background:#14213d;position:relative;overflow:hidden;color:#f7f7f3;border-radius:28px}
+#banner .teks{position:absolute;left:88px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+#banner h1{font-size:120px;line-height:1;margin:30px 0 30px;font-weight:700;letter-spacing:-3px}
+#banner p{font-size:42px;line-height:1.36;margin:0;color:#dfe5f2}#banner .kecil{font-size:27px;margin-top:38px;color:#c6f432}
+#banner .hp{position:absolute;width:330px}
+.papan{border-radius:28px;padding:64px 56px 60px;display:grid;gap:48px 40px}
+.papan.lebar{width:1600px;grid-template-columns:repeat(4,1fr)}.papan.sempit{width:900px;grid-template-columns:1fr 1fr;gap:64px 48px}
+.papan h2{font-size:33px;line-height:1.25;margin:34px 0 8px;font-weight:700}.papan p{font-size:23px;line-height:1.42;margin:0}
+.papan.sempit h2{font-size:38px}.papan.sempit p{font-size:29px}
+.navy{background:#14213d;color:#f7f7f3}.navy p{color:#c3cce0}.navy b{color:#c6f432;margin-right:12px}
+.lemon{background:#eaf8c2;color:#14213d}.lemon p{color:#46551f}
+#buku{width:1600px;border-radius:28px;background:#e8e3d6;padding:70px 64px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px}
+#buku img{display:block;width:100%;box-shadow:0 18px 40px rgba(60,48,25,.28)}
+.tombol{display:inline-flex;align-items:center;gap:24px;height:116px;padding:0 46px 0 34px;border-radius:26px;background:#14213d;color:#f7f7f3;border:2px solid #5b6b91}
+.tombol b{font-size:35px;display:block;line-height:1.2;font-weight:600}.tombol span span{font-size:24px;color:#c6f432}
+</style>
+<svg width="0" height="0" style="position:absolute"><symbol id="ikon" viewBox="30 26 48 56"><path fill="#fff" d="M38,30h32a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-32a4,4 0,0 1,-4 -4v-40a4,4 0,0 1,4 -4z"/><path fill="#14213D" d="M41,41h26v3h-26zM41,52.5h26v3h-26zM41,64h26v3h-26z"/><path fill="none" stroke="#C6F432" stroke-width="4" stroke-linecap="round" d="M54,35C46,42 46,47 54,54C62,61 62,66 54,73"/></symbol></svg>
+<div id="banner"><div class="teks"><svg width="108" height="126"><use href="#ikon"/></svg><h1>Wovenote</h1><p>Catat momen keluarga dalam hitungan detik, rapikan saat senggang.</p><p class="kecil">Aplikasi Android. Gratis, tanpa iklan.</p></div>
+<div class="hp" style="left:1270px;top:210px"><img src="IN/gelap.png"></div><div class="hp" style="left:760px;top:210px"><img src="IN/rangkuman.png"></div><div class="hp" style="left:1005px;top:84px;width:350px"><img src="IN/beranda.png"></div></div>
+<template id="t-cara">
+<div><div class="hp"><img src="IN/catat.png"></div><h2><b>1</b>Catat</h2><p>Beberapa kata saja cukup. Foto bisa dibagikan dari Galeri.</p></div>
+<div><div class="hp"><img src="IN/rapikan.png"></div><h2><b>2</b>Rapikan</h2><p>Saat senggang, pilih Cerita, Catatan, atau Ceklis.</p></div>
+<div><div class="hp"><img src="IN/cerita.png"></div><h2><b>3</b>Baca lagi</h2><p>Foto, tulisan, dan tanggalnya tersimpan jadi satu.</p></div>
+<div><div class="hp"><img src="IN/kartu.png"></div><h2><b>4</b>Kirim</h2><p>Jadikan kartu gambar, lalu kirim ke keluarga.</p></div>
+</template>
+<template id="t-lain">
+<div><div class="hp"><img src="IN/beranda-antre.png"></div><h2>Beranda</h2><p>Cerita setahun lalu muncul lagi pada tanggal yang sama.</p></div>
+<div><div class="hp"><img src="IN/rangkuman.png"></div><h2>Rangkuman</h2><p>Foto dan cerita sebulan dalam satu halaman.</p></div>
+<div><div class="hp"><img src="IN/catatan.png"></div><h2>Catatan</h2><p>Catatan dan ceklis terpisah dari cerita keluarga.</p></div>
+<div><div class="hp"><img src="IN/gelap.png"></div><h2>Tema gelap</h2><p>Mengikuti pengaturan tema di HP.</p></div>
+</template>
+<div style="padding:12px"><div class="papan lebar navy" id="cara-pakai"></div></div><div style="padding:12px"><div class="papan sempit navy" id="cara-pakai-hp"></div></div>
+<div style="padding:12px"><div class="papan lebar lemon" id="tampilan"></div></div><div style="padding:12px"><div class="papan sempit lemon" id="tampilan-hp"></div></div>
+<div id="buku"><img src="IN/buku-1.png"><img src="IN/buku-4.png"><img src="IN/buku-6.png"><img src="IN/buku-7.png"></div>
+<div style="padding:12px"><div class="tombol" id="tombol-android"><svg width="60" height="70"><use href="#ikon"/></svg><span><b>Unduh untuk Android</b><span>Berkas APK di halaman rilis</span></span></div></div>
+<script>for (const [t, d] of [["t-cara", "cara-pakai"], ["t-cara", "cara-pakai-hp"], ["t-lain", "tampilan"], ["t-lain", "tampilan-hp"]]) document.getElementById(d).append(document.getElementById(t).content.cloneNode(true))</script>

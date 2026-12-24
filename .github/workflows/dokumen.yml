@@ -1,0 +1,16 @@
+name: Periksa dokumen
+
+# README dan docs/ dilewati oleh build.yml supaya tidak menerbitkan versi baru, tetapi tetap diperiksa di sini.
+on:
+  push:
+    paths: [ "README.md", "docs/**", ".github/**", "android/uji/**", "android/app/src/androidTest/**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  rahasia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/uji-cek-rahasia.sh && bash scripts/cek-rahasia.sh .
