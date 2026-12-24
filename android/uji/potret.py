@@ -56,12 +56,9 @@ buka(); shot("beranda-antre"); tap("Belum dirapikan[^\"]*"); wait("Lewati dulu")
 
 # 3 dan 4. Cerita dibaca, lalu dikirim sebagai kartu.
 wait("Catat"); shot("beranda")
-tap("Pulang dari pasar[^\"]*"); wait("Kirim sebagai kartu"); shot("cerita-baru")
-tap("Kirim sebagai kartu"); wait("Pratinjau kartu"); time.sleep(2); shot("kartu-baru"); back(); back()
-tap("Pagi di pinggir sawah"); wait("Kirim sebagai kartu"); shot("cerita")
+tap("Pulang dari pasar[^\"]*"); wait("Kirim sebagai kartu"); shot("cerita")
 tap("Kirim sebagai kartu"); wait("Pratinjau kartu"); time.sleep(2); shot("kartu"); back(); back()
 
 tap("Rangkuman"); time.sleep(3); shot("rangkuman"); back()
 tap("Catatan"); time.sleep(2); shot("catatan")
 shell("cmd uimode night yes"); time.sleep(4); clean_bar(); shell(f"am force-stop {PKG}"); buka(); shot("gelap")
-tap("Pagi di pinggir sawah"); wait("Kirim sebagai kartu"); shot("gelap-cerita")
