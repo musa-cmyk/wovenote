@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -78,7 +79,10 @@ fun ChipIkon(teks: String, gambar: ImageVector, dipilih: Boolean, onKlik: () -> 
 fun ikonJenis(jenis: Jenis): ImageVector = ikon(when (jenis) { Jenis.BARU -> R.drawable.ikon_antrean; Jenis.CERITA -> R.drawable.ikon_cerita; Jenis.CATATAN -> R.drawable.ikon_catatan; Jenis.CEKLIS -> R.drawable.ikon_ceklis })
 
 @Composable
-fun TeksRedup(teks: String, modifier: Modifier = Modifier) =
+fun TeksRedup(teks: String, modifier: Modifier = Modifier) = TeksRedup(AnnotatedString(teks), modifier)
+
+@Composable
+fun TeksRedup(teks: AnnotatedString, modifier: Modifier = Modifier) =
     Text(teks, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable

@@ -47,6 +47,7 @@ import com.musacmyk.wovenote.ingat.bulanIsi
 import com.musacmyk.wovenote.ingat.kenangan
 import com.musacmyk.wovenote.standar.Standar
 import com.musacmyk.wovenote.standar.StandarConfig
+import com.musacmyk.wovenote.standar.kredit
 import com.musacmyk.wovenote.standar.ui.ImportantDialog
 import com.musacmyk.wovenote.standar.ui.NotifBell
 import com.musacmyk.wovenote.standar.ui.NotifPanel
@@ -140,7 +141,7 @@ fun BerandaUi(app: WovenoteApp, nav: Navigasi) {
             Icon(Icons.Filled.Add, null, Modifier.padding(end = 8.dp))
             Text("Catat", style = MaterialTheme.typography.titleMedium)
         }
-        Text(StandarConfig.BYLINE, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(kredit(StandarConfig.BYLINE), Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     val penting = standar.important
     when {

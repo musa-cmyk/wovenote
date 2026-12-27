@@ -52,6 +52,7 @@ import com.musacmyk.wovenote.data.Label
 import com.musacmyk.wovenote.ingat.Pengingat
 import com.musacmyk.wovenote.standar.Standar
 import com.musacmyk.wovenote.standar.StandarConfig
+import com.musacmyk.wovenote.standar.kredit
 import com.musacmyk.wovenote.standar.ui.SupportDialog
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -109,7 +110,7 @@ fun PengaturanUi(app: WovenoteApp, nav: Navigasi, onKunci: (Boolean) -> Boolean)
             TombolTeks("Buka Sampah", Icons.Filled.Delete) { nav.buka(Layar.Sampah) }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text("Tentang", style = MaterialTheme.typography.titleMedium)
-            TeksRedup("Wovenote $versi\n${StandarConfig.ATTRIBUTION}\nGratis, tanpa iklan, open source. Dibagikan tanpa jaminan apa pun.", Modifier.padding(vertical = 4.dp))
+            TeksRedup(kredit("Wovenote $versi\n${StandarConfig.ATTRIBUTION}\nGratis, tanpa iklan, open source. Dibagikan tanpa jaminan apa pun."), Modifier.padding(vertical = 4.dp))
             TombolTeks("Dukung Pengembang", Icons.Filled.Favorite) { dukung = true }
             TombolTeks("Kode sumber di GitHub", ikon(R.drawable.ikon_kode)) { buka(StandarConfig.REPO_URL) }
             TombolTeks("Lisensi GPL-3.0", ikon(R.drawable.ikon_catatan)) { buka(StandarConfig.LICENSE_URL) }
